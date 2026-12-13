@@ -1,3 +1,4 @@
+import { readParty, portraits } from "../../server/party.mjs";
 import { timingSafeEqual, createHash } from "node:crypto";
 import { storage, signMedia } from "../../server/storage.mjs";
 
@@ -24,7 +25,17 @@ export default async function invitation(request) {
   )
     return reply(401);
   try {
-    return reply(200, await signMedia(storage(process.env)));
+    const client = storage(process.env);
+    const urls = await signMedia(client, false);
+    const bucket = client.from("wedding-media");
+    try {
+      const rows = await readParty(bucket);
+      urls.party = await portraits(bucket, rows);
+    } catch {
+      console.error("Wedding party could not be loaded");
+      urls.party = [];
+    }
+    return reply(200, urls);
   } catch {
     return reply(503);
   }

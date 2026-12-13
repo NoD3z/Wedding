@@ -28,10 +28,12 @@ export async function checkBuckets(client) {
   }
 }
 
-export async function signMedia(client) {
+export async function signMedia(client, includeOriginalParty = true) {
   const urls = {};
   await Promise.all(
     Object.entries(albums).map(async ([bucket, paths]) => {
+      if (!includeOriginalParty)
+        paths = paths.filter((path) => !path.startsWith("party/"));
       const { data, error } = await client
         .from(bucket)
         .createSignedUrls(paths, 3600);

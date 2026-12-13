@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Wedding party · Love Is Isibor</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        max-width: 980px;
+        margin: auto;
+        padding: 32px 5%;
+        background: #fffaf1;
+        color: #561329;
+        font: 16px/1.5 system-ui;
+      }
+      h1,
+      h2 {
+        font: normal 2.3rem Georgia;
+      }
+      h2 {
+        font-size: 1.7rem;
+      }
+      header {
+        letter-spacing: 0.2em;
+        font-size: 0.75rem;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        border: 1px solid #c5ab92;
+        border-radius: 8px;
+        padding: 10px;
+        color: inherit;
+        background: white;
+        max-width: 100%;
+      }
+      button {
+        background: #63152e;
+        color: white;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      fieldset {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        min-width: 0;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 16px;
+        align-items: center;
+        background: white;
+        border: 1px solid #e5d4c2;
+        border-radius: 14px;
+        margin: 12px 0;
+        padding: 14px;
+      }
+      article img {
+        width: 100%;
+        aspect-ratio: 4/5;
+        object-fit: cover;
+        background: #f6ebdf;
+        border-radius: 10px;
+      }
+      article img:not([src]) {
+        visibility: hidden;
+      }
+      section {
+        display: grid;
+        gap: 8px;
+        min-width: 0;
+      }
+      article button {
+        background: white;
+        color: #63152e;
+      }
+      footer {
+        position: sticky;
+        bottom: 0;
+        padding: 12px 0;
+        background: #fffaf1;
+        border-top: 1px solid #c5ab92;
+      }
+      #status {
+        font-weight: 600;
+      }
+      label {
+        display: block;
+      }
+      input {
+        width: 100%;
+      }
+      form button {
+        margin-top: 12px;
+      }
+      @media (max-width: 520px) {
+        article {
+          grid-template-columns: 1fr;
+        }
+        article img {
+          width: 120px;
+        }
+        article img:not([src]) {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>LOVE IS ISIBOR</header>
+    <h1>Wedding party</h1>
+    <form id="login">
+      <label
+        >Admin password<input
+          id="password"
+          type="password"
+          autocomplete="current-password"
+          required /></label
+      ><button>Open editor</button>
+    </form>
+    <fieldset id="editor" hidden>
+      <p>
+        Choose a photo and enter a name or role. Guests see a name’s initial
+        until you add a photo. Empty entries stay hidden.
+      </p>
+      <h2>Bridesmaids</h2>
+      <div id="maids"></div>
+      <button id="addMaids">Add bridesmaid</button>
+      <h2>Groomsmen</h2>
+      <div id="men"></div>
+      <button id="addMen">Add groomsman</button>
+    </fieldset>
+    <footer>
+      <p id="status" role="status"></p>
+      <div id="actions" hidden>
+        <button id="publish">Publish changes</button>
+        <button id="logout">Sign out</button>
+      </div>
+    </footer>
+    <script src="../js/media.js"></script>
+    <script src="editor.js"></script>
+  </body>
+</html>

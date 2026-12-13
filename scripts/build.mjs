@@ -46,7 +46,7 @@ if (production) {
 }
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist");
-for (const file of ["css", "js", "music-test.html", "assets/images"])
+for (const file of ["admin", "css", "js", "music-test.html", "assets/images"])
   await cp(file, "dist/" + file, { recursive: true });
 let page = await readFile("index.html", "utf8");
 {

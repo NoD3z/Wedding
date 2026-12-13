@@ -79,3 +79,17 @@ Signed URLs can be shared and expire after one hour. Reload and unlock again
 to refresh them. Old deploys, downloads and Git history can still contain
 personal media. Restrict those separately. The original photos remain in the
 repository for the local editor and first upload.
+
+## Wedding party editor
+
+Set a unique random production secret named `WEDDING_ADMIN_CODE` in Netlify
+(16+ ASCII characters, different from the guest password and API keys).
+Redeploy and visit `/admin/`. Enter this password to edit names and roles,
+select portraits and add bridesmaids or groomsmen. Publish once to share
+changes with guests when they reopen the invitation. Empty entries stay hidden.
+Use one editing session at a time because publishing replaces the entire list.
+
+The private wedding-media bucket must allow JPEG and JSON. Photos are resized
+in the browser and uploaded under party/portraits/. The roster is stored at
+party/members.json. Removing an entry hides it without deleting stored files.
+The local invitation editor and its exports do not sync this roster.

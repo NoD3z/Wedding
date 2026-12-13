@@ -42,6 +42,7 @@ test("only authenticated requests sign the fixed media list", async (t) => {
   });
   const calls = [];
   t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (String(url).includes("/object/list/")) return Response.json([]);
     calls.push(String(url));
     const { paths, expiresIn } = JSON.parse(options.body);
     assert.equal(expiresIn, 3600);
@@ -66,10 +67,38 @@ test("only authenticated requests sign the fixed media list", async (t) => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get("cache-control"), /no-store/);
   const urls = await response.json();
-  assert.equal(Object.keys(urls).length, 12);
+  assert.equal(Object.keys(urls).length, 8);
+  assert.equal(urls.party.filter((row) => row.src).length, 5);
   assert.match(urls["assets/photos/photo-0.webp"], /token=test/);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   assert.ok(calls.every((url) => !url.includes("guest-uploads")));
   delete process.env.WEDDING_GUEST_CODE;
   assert.equal((await post("")).status, 503);
+});
+
+import admin from "../netlify/functions/party.mjs";
+import { validateParty } from "../server/party.mjs";
+test("party editor rejects guest credentials and unrelated storage objects", async (t) => {
+  const original = process.env;
+  process.env = {
+    ...original,
+    WEDDING_GUEST_CODE: "test-guest-code",
+    WEDDING_ADMIN_CODE: "different-test-admin",
+  };
+  t.after(() => {
+    process.env = original;
+  });
+  const response = await admin(
+    new Request("https://example.org", {
+      method: "POST",
+      headers: { "x-party-code": "test-guest-code" },
+    }),
+  );
+  assert.equal(response.status, 401);
+  const member = { group: "men", name: " Name ", role: "Best man", path: "" };
+  assert.equal(validateParty([member])[0].name, "Name");
+  assert.throws(() =>
+    validateParty([{ ...member, path: "party/members.json" }]),
+  );
+  assert.throws(() => validateParty([{ ...member, group: "unexpected" }]));
 });

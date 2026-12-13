@@ -555,6 +555,13 @@ async function unlock() {
         if (person.framing)
           person.src = urls[`assets/party/bridesmaid-${person.framing}.jpg`];
       }
+      if (Array.isArray(urls.party)) {
+        for (const group of ["maids", "men"]) {
+          data[group] = urls.party
+            .filter((person) => person.group === group)
+            .map((person) => ({ ...person, showInitial: true }));
+        }
+      }
       music.src = urls["assets/audio/golibe-live.mp3"];
       message.textContent = "";
     } catch {
