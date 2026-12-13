@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Love Is Isibor · Website editor</title>
+    <link rel="stylesheet" href="editor.css" />
+  </head>
+  <body>
+    <header>
+      <span>Love Is Isibor</span><button id="logout" hidden>Sign out</button>
+    </header>
+    <form id="login">
+      <small>PRIVATE ACCESS</small>
+      <h1>Website editor</h1>
+      <label
+        >Admin password<input
+          type="password"
+          id="password"
+          autocomplete="current-password"
+          required
+      /></label>
+      <button class="primary">Open editor</button>
+    </form>
+    <div id="workspace" hidden>
+      <nav aria-label="Editor sections"></nav>
+      <main>
+        <small id="date"></small>
+        <h1 id="heading"></h1>
+        <fieldset id="fields"></fieldset>
+      </main>
+    </div>
+    <footer>
+      <span role="status" id="status"></span>
+      <div hidden id="actions">
+        <button id="preview">Preview</button
+        ><button id="draft">Save draft</button
+        ><button id="publish" class="primary">Publish changes</button>
+      </div>
+    </footer>
+    <dialog id="viewer">
+      <button id="close">Close preview</button
+      ><iframe title="Invitation preview"></iframe>
+    </dialog>
+    <script src="../js/media.js"></script>
+    <script src="../js/defaults.js"></script>
+    <script src="editor.js"></script>
+  </body>
+</html>

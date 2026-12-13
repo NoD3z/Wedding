@@ -786,3 +786,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #sections .flightLegs a{padding:10px 16px;margin:0 0 10px}
 #sections #inside>.journey{width:100%;margin:0 auto;padding:8px 0 14px}
 #sections .domesticFlightNotice{padding:16px 18px;background:#fff4de;border:1px solid #ba9156;border-radius:12px;color:var(--wine);box-sizing:border-box}
+
+[data-private] #code { letter-spacing: .12em; text-indent: 0; }
+[data-private] #entry button {
+  background: #630c21;
+  color: #fff9ec;
+  border: 1px solid #e5bf7c;
+  padding: .45em 1em;
+  cursor: pointer;
+  font: inherit;
+}
+
+#welcome:empty{display:none}
+#swatches{flex-wrap:wrap}
+#inside p,#welcome{white-space:pre-line;overflow-wrap:anywhere}
