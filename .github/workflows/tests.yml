@@ -10,10 +10,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: npm ci
       - run: node --test
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install --with-deps chromium
+      - run: node scripts/build.mjs
       - run: python tests/browser.py

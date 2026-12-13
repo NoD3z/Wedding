@@ -1,9 +1,13 @@
 const $ = (id) => document.getElementById(id),
   original = document.documentElement.cloneNode(true);
+const privateMedia = document.documentElement.hasAttribute("data-private");
+const placeholder =
+  "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 const preset = JSON.parse($("saved").textContent);
 const pageOptions = new URLSearchParams(location.search);
 const publishedView =
-  !preset && pageOptions.has("published") && !pageOptions.has("edit");
+  privateMedia ||
+  (!preset && pageOptions.has("published") && !pageOptions.has("edit"));
 let data = preset || {
   names: "Love Is Isibor",
   date: "Sunday, 2 January 2028",
@@ -18,14 +22,15 @@ let data = preset || {
   ].map((caption, i) => ({
     caption,
     year: ["2018", "2020", "2022", "2024", "2025", "2026"][i],
-    src: "assets/photos/photo-" + i + ".webp",
+    src: privateMedia ? placeholder : "assets/photos/photo-" + i + ".webp",
   })),
 };
-$("editLink").hidden = !!preset;
+$("editLink").hidden = privateMedia || !!preset;
 history.scrollRestoration = "manual";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const storyKey = "love-is-isibor:2028:story";
-let previewStory = !preset && new URLSearchParams(location.search).has("edit");
+let previewStory =
+  !privateMedia && !preset && new URLSearchParams(location.search).has("edit");
 let completed = false,
   step = 0;
 function rememberStory() {
@@ -153,7 +158,12 @@ function includeBridesmaids() {
       slot = {};
       data.maids.push(slot);
     }
-    Object.assign(slot, { name, role: "", src, framing: i + 1 });
+    Object.assign(slot, {
+      name,
+      role: "",
+      src: privateMedia ? placeholder : src,
+      framing: i + 1,
+    });
   });
   data.bridalPhotoCount = bridalPhotos.length;
 }
@@ -515,9 +525,45 @@ addEventListener("pageshow", (event) => {
 });
 code.value = "";
 const message = document.querySelector("#message");
-function unlock() {
+async function unlock() {
   if (gate.classList.contains("opening")) return;
-  if (code.value !== "2018") {
+  if (code.readOnly) return;
+  if (privateMedia) {
+    code.readOnly = true;
+    message.textContent = "Opening…";
+    try {
+      const response = await fetch("/.netlify/functions/invitation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: code.value }),
+      });
+      if (!response.ok) {
+        message.textContent =
+          response.status === 401
+            ? "Incorrect password. Please try again."
+            : response.status === 429
+              ? "Please wait one minute before trying again."
+              : "Invitation unavailable. Please try later.";
+        code.select();
+        return;
+      }
+      const urls = await response.json();
+      data.items.forEach(
+        (item, i) => (item.src = urls[`assets/photos/photo-${i}.webp`]),
+      );
+      for (const person of data.maids) {
+        if (person.framing)
+          person.src = urls[`assets/party/bridesmaid-${person.framing}.jpg`];
+      }
+      music.src = urls["assets/audio/golibe-live.mp3"];
+      message.textContent = "";
+    } catch {
+      message.textContent = "Unable to connect. Please try again.";
+      return;
+    } finally {
+      code.readOnly = false;
+    }
+  } else if (code.value !== "2018") {
     message.textContent = "Incorrect password. Please try again.";
     code.select();
     return;
@@ -543,14 +589,15 @@ function unlock() {
 }
 code.oninput = () => {
   message.textContent = "";
-  if (code.value.length === 4) unlock();
+  if (!privateMedia && code.value.length === 4) unlock();
 };
 document.querySelector("form").onsubmit = (event) => {
   event.preventDefault();
   unlock();
 };
 let db;
-const directEdit = !preset && new URLSearchParams(location.search).has("edit");
+const directEdit =
+  !privateMedia && !preset && new URLSearchParams(location.search).has("edit");
 function openDraft() {
   if (!directEdit) return;
   gate.open = false;
@@ -759,7 +806,11 @@ $("editor").onclose = () => {
   else draw();
 };
 $("add").onclick = () => {
-  data.items.push({ year: "", caption: "A new chapter", src: "assets/photos/photo-0.webp" });
+  data.items.push({
+    year: "",
+    caption: "A new chapter",
+    src: "assets/photos/photo-0.webp",
+  });
   rows();
   save();
   $("rows").lastChild.scrollIntoView({ block: "center" });
@@ -783,7 +834,9 @@ $("export").onclick = async () => {
     for (const a of ["assets/images/art01.png", "assets/images/art08.png"])
       if (!copy.reel?.length) copy[a.split("/").pop()] = await inline(a);
     let style = doc.querySelector("style");
-    doc.querySelector(".sealmark").src = await inline("assets/images/imprint-gold.svg");
+    doc.querySelector(".sealmark").src = await inline(
+      "assets/images/imprint-gold.svg",
+    );
     for (let im of doc.querySelectorAll(".lettering"))
       im.src = await inline(im.getAttribute("src"));
     for (let path of [
