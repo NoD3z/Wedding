@@ -1,4 +1,5 @@
 """Run from the repository root with Python Playwright and Chromium."""
+import os
 import shutil
 import tempfile
 import threading
@@ -21,7 +22,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
         tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
     threading.Thread(target=server.serve_forever, daemon=True).start()
     root = f"http://127.0.0.1:{server.server_port}/"
-    browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+    browser = pw.chromium.launch(executable_path=shutil.which(os.environ.get("PLAYWRIGHT_BROWSER", "chromium")))
     page = browser.new_page(reduced_motion="reduce")
     page.set_default_timeout(10000)
     errors = []
