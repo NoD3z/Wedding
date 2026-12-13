@@ -796,3 +796,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   cursor: pointer;
   font: inherit;
 }
+
+#welcome:empty{display:none}
+#swatches{flex-wrap:wrap}
+#inside p,#welcome{white-space:pre-line;overflow-wrap:anywhere}

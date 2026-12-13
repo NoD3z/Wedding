@@ -1,5 +1,7 @@
 """Run from the repository root with Python Playwright and Chromium."""
 import os
+import json
+import subprocess
 import shutil
 import tempfile
 import threading
@@ -28,42 +30,72 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     # Exercise the actual publish directory without using production credentials.
-    saved = []
+    original = json.loads(subprocess.check_output(["node", "-e",
+        "console.log(JSON.stringify(require('./js/defaults').initialContent([{group:'maids',path:'',name:'',role:''}])))"]))
+    urls = {str(path.relative_to("assets")): root + str(path)
+            for folder in ("photos", "party", "audio")
+            for path in Path("assets", folder).iterdir()}
+    state = dict(content=original, revision=0, urls=urls, history=[])
     def admin(route):
         request = route.request
         if request.headers["x-party-code"] != "test-admin":
             return route.fulfill(status=401,json={})
         if request.headers["content-type"] == "image/jpeg":
             assert request.post_data_buffer.startswith(b"\xff\xd8")
-            return route.fulfill(json={"path":"party/portraits/test.jpg"})
-        if request.post_data_json["action"] == "load":
-            return route.fulfill(json=[{"group":"maids"}])
-        saved.extend(request.post_data_json["rows"])
-        route.fulfill(json={})
+            return route.fulfill(json={"path":"party/bridesmaid-1.jpg"})
+        body = request.post_data_json
+        if body["action"] in ("draft","publish"):
+            state.update(content=body["content"],revision=state["revision"]+1)
+        route.fulfill(json=state)
 
     page.route("**/.netlify/functions/party", admin)
     page.goto(root + "dist/admin/")
     page.fill("#password","test-admin")
     page.click("#login button")
+    def section(title):
+        page.locator("nav").get_by_text(title,exact=True).click()
+    section("Wedding party")
     page.locator("#maids input[type=file]").set_input_files("assets/party/bridesmaid-1.jpg")
-    page.locator("#maids input[maxlength]").first.fill("Example A")
+    page.wait_for_selector("#maids img")
+    page.locator("#maids input:not([type=file])").first.fill("Example A")
     page.click("#addMen")
-    page.locator("#men input[maxlength]").first.fill("Example B")
+    page.locator("#men input:not([type=file])").first.fill("Example B")
+    section("Our story")
+    page.locator(".tools").first.get_by_text("↓").click()
+    section("Gallery")
+    page.get_by_text("Add photo",exact=True).click()
+    page.locator("#fields input[type=file]").set_input_files("assets/party/bridesmaid-2.jpg")
+    page.wait_for_selector("#fields img")
+    page.click("#preview")
+    page.frame_locator("iframe").locator("#ribbon:not([hidden])").wait_for()
+    page.click("#close")
+    section("Travel")
+    page.get_by_label("Transport information").fill("Coach leaves at seven")
+    page.click("#preview")
+    page.frame_locator("iframe").get_by_text("Coach leaves at seven",exact=True).wait_for()
+    page.click("#close")
+    page.click("#draft")
+    page.get_by_text("Draft saved.",exact=False).wait_for()
+    assert state["content"]["items"][0]["year"]=="2020"
+    assert state["content"]["travel"]=="Coach leaves at seven"
+    page.set_viewport_size({"width":375,"height":812})
+    for name in ("Homepage","Gallery","Wedding details","Accommodation","Dress & fabric","Recommendations","RSVP","FAQs","Music","Settings","Version history"):
+        section(name)
+        assert page.locator("#heading").inner_text()==name
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
+    page.set_viewport_size({"width":1280,"height":800})
     page.click("#publish")
     page.get_by_text("Published.",exact=False).wait_for()
-    assert saved[0]["path"] == "party/portraits/test.jpg"
+    saved=state["content"]["partyRows"]
+    assert saved[0]["path"] == "party/bridesmaid-1.jpg"
     assert saved[1]["group"] == "men"
     page.goto(root + "dist/?edit=photos")
     assert not page.locator("#editor").is_visible()
-    page.route("**/.netlify/functions/invitation", lambda route: route.fulfill(status=401, json={}))
+    page.route("**/.netlify/functions/invitation", lambda route: route.fulfill(status=401,json={}))
     page.fill("#code", "wrong")
     page.click("#entry button")
     page.get_by_text("Incorrect password.", exact=False).wait_for()
-    urls = {"assets/" + str(path.relative_to("assets")): root + str(path)
-            for folder in ("photos", "party", "audio")
-            for path in Path("assets", folder).iterdir()}
-    saved[0]["src"] = root + "assets/party/bridesmaid-1.jpg"
-    urls["party"] = saved
+    urls = dict(content=state["content"],urls=urls)
     page.route("**/.netlify/functions/invitation", lambda route: route.fulfill(json=urls))
     page.fill("#code", "example-only-test")
     page.click("#entry button")
@@ -72,6 +104,9 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
     assert page.evaluate("document.querySelector('audio').src").endswith("golibe-live.mp3")
     assert not page.locator("#editLink").is_visible()
     assert not any(Path("dist/assets", folder).exists() for folder in ("photos","party","audio"))
+    for tab in range(1,9):
+        page.evaluate("tab=>go(tab)",tab)
+        assert page.locator("#inside .pageheading").inner_text()
     page.evaluate("go(7)")
     page.get_by_text("Example A", exact=True).wait_for()
     page.get_by_text("Example B", exact=True).wait_for()

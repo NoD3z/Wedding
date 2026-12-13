@@ -66,14 +66,14 @@ test("only authenticated requests sign the fixed media list", async (t) => {
   const response = await post("example-only-test");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("cache-control"), /no-store/);
-  const urls = await response.json();
-  assert.equal(Object.keys(urls).length, 8);
-  assert.equal(urls.party.filter((row) => row.src).length, 5);
-  assert.match(urls["assets/photos/photo-0.webp"], /token=test/);
-  assert.equal(calls.length, 3);
+  const { content, urls } = await response.json();
+  assert.equal(Object.keys(urls).length, 12);
+  assert.equal(content.partyRows.filter((row) => urls[row.path]).length, 5);
+  assert.match(urls["photos/photo-0.webp"], /token=test/);
+  assert.equal(calls.length, 2);
   assert.ok(calls.every((url) => !url.includes("guest-uploads")));
   delete process.env.WEDDING_GUEST_CODE;
-  assert.equal((await post("")).status, 503);
+  assert.equal((await post("nonempty")).status, 503);
 });
 
 import admin from "../netlify/functions/party.mjs";

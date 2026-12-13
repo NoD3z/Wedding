@@ -1,6 +1,13 @@
 import { randomUUID, timingSafeEqual, createHash } from "node:crypto";
 import { storage } from "../../server/storage.mjs";
-import { readParty, validateParty, portraits } from "../../server/party.mjs";
+import {
+  currentContent,
+  readState,
+  writeState,
+  validateContent,
+  signedContent,
+  passwordHash,
+} from "../../server/content.mjs";
 
 export const config = {
   rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ["ip"] },
@@ -33,7 +40,8 @@ export default async function party(request) {
   )
     return reply(401);
   try {
-    const bucket = storage(process.env).from("wedding-media");
+    const client = storage(process.env);
+    const bucket = client.from("wedding-media");
     if (request.headers.get("content-type") === "image/jpeg") {
       const bytes = Buffer.from(await request.arrayBuffer());
       if (
@@ -50,22 +58,84 @@ export default async function party(request) {
       return error ? reply(502) : reply(201, { path });
     }
     const body = await request.json().catch(() => null);
-    if (body?.action === "load")
-      return reply(200, await portraits(bucket, await readParty(bucket)));
-    if (body?.action !== "save") return reply(400);
-    let rows;
-    try {
-      rows = validateParty(body.rows);
-    } catch {
-      return reply(400);
+    if (body?.action === "audio") {
+      const path = "audio/" + randomUUID() + ".mp3";
+      const { data, error } = await client
+        .from("wedding-audio")
+        .createSignedUploadUrl(path);
+      if (error) return reply(502);
+      return reply(200, { path, url: data.signedUrl });
     }
-    await portraits(bucket, rows);
-    const { error } = await bucket.upload(
-      "party/members.json",
-      Buffer.from(JSON.stringify(rows)),
-      { contentType: "application/json", upsert: true, cacheControl: "0" },
-    );
-    return error ? reply(502) : reply(200);
+    if (
+      !["load", "draft", "publish", "restore", "password"].includes(
+        body?.action,
+      )
+    )
+      return reply(400);
+    let state = await readState(bucket);
+    const summary = () => ({
+      revision: state.revision,
+      history: state.history,
+      customPassword: !!state.password,
+      draft: !!state.draft,
+    });
+    if (body.action === "load") {
+      const content = state.draft || (await currentContent(bucket, state));
+      return reply(200, {
+        ...summary(),
+        ...(await signedContent(client, content)),
+      });
+    }
+    if (body.revision !== state.revision) return reply(409);
+    if (body.action === "password") {
+      const value = body.password;
+      if (
+        typeof value !== "string" ||
+        (value &&
+          (value.trim().length < 10 ||
+            value.length > 128 ||
+            [
+              secret,
+              process.env.SUPABASE_SECRET_KEY,
+              process.env.SUPABASE_PUBLISHABLE_KEY,
+            ].includes(value)))
+      )
+        return reply(400);
+      state.password = value ? passwordHash(value) : null;
+      state = await writeState(bucket, state);
+      return reply(200, summary());
+    }
+    if (body.action === "restore") {
+      if (body.version === 0)
+        return reply(
+          200,
+          await signedContent(client, await currentContent(bucket, {})),
+        );
+      if (!state.history.some((h) => h.revision === body.version))
+        return reply(400);
+      const past = await readState(bucket, body.version);
+      return reply(200, await signedContent(client, past.published));
+    }
+    let content;
+    try {
+      content = validateContent(body.content);
+    } catch (e) {
+      return reply(400, {
+        field: e.issues?.[0]?.path.join(".") || "Wedding party or content size",
+      });
+    }
+    const signed = await signedContent(client, content);
+    if (body.action === "draft") state.draft = content;
+    else {
+      state.published = content;
+      delete state.draft;
+      state.history = [
+        { revision: state.revision + 1, date: new Date().toISOString() },
+        ...state.history,
+      ].slice(0, 20);
+    }
+    state = await writeState(bucket, state);
+    return reply(200, { ...summary(), ...signed });
   } catch {
     return reply(502);
   }

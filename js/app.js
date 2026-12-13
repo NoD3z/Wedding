@@ -9,19 +9,9 @@ const publishedView =
   privateMedia ||
   (!preset && pageOptions.has("published") && !pageOptions.has("edit"));
 let data = preset || {
-  names: "Love Is Isibor",
-  date: "Sunday, 2 January 2028",
-  venue: "Owelli Court, Awgu, Enugu State",
-  items: [
-    "How it all began",
-    "Hand in hand",
-    "A world of our own",
-    "Even in the rain",
-    "Still dancing",
-    "We’re engaged!",
-  ].map((caption, i) => ({
-    caption,
-    year: ["2018", "2020", "2022", "2024", "2025", "2026"][i],
+  ...base,
+  items: base.items.map((item, i) => ({
+    ...item,
     src: privateMedia ? placeholder : "assets/photos/photo-" + i + ".webp",
   })),
 };
@@ -52,25 +42,6 @@ let current = -1,
   frames = [],
   buttons = [];
 let updateReel;
-const homeText = {
-  special: ["Invitation · heading", "Special Invitation"],
-  ceremony: ["Invitation · ceremony", "Ịgba Nkwụ Nwanyị"],
-  originA: ["First family · hometown (optional)", ""],
-  originB: ["Second family · hometown (optional)", ""],
-  children: ["Invitation · children", "Their children"],
-  groomShort: ["Carousel · first name", "Dennis"],
-  brideShort: ["Carousel · second name", "Chidera"],
-  motto: ["Carousel · message", "Two families, One Celebration, One Forever."],
-  stampDate: ["Carousel · date", "02.01.28"],
-  hashtag: ["Carousel · hashtag", "#LoveIsIsi2028"],
-  familyLead: ["Invitation · opening", "The families of"],
-  parents: ["Invitation · parents", "Mr Charles Udeani & Mr Fredy Isibor"],
-  invitation: [
-    "Invitation · message",
-    "cordially invite you to the traditional marriage ceremony of",
-  ],
-  weddingNames: ["Invitation · couple", "Chidera Udeani & Dennis Isibor"],
-};
 function paintReel() {
   const strip = $("ribbon"),
     last = data.items.at(-1);
@@ -498,6 +469,13 @@ render();
 addEventListener("scroll", draw, { passive: true });
 addEventListener("resize", draw);
 const music = document.querySelector("audio");
+const sound = $("sound");
+sound.onclick = () =>
+  music.paused
+    ? music.play().catch(() => (sound.textContent = "Retry music"))
+    : music.pause();
+music.onplay = () => (sound.textContent = "Pause music");
+music.onpause = () => (sound.textContent = "Play music");
 const gate = document.querySelector("dialog");
 const code = document.querySelector("#code");
 gate.oncancel = (event) => event.preventDefault();
@@ -525,6 +503,51 @@ addEventListener("pageshow", (event) => {
 });
 code.value = "";
 const message = document.querySelector("#message");
+function applyContent({ content, urls }) {
+  const next = structuredClone(content);
+  for (const row of [
+    ...next.items,
+    ...next.reel,
+    ...next.inspiration,
+    ...next.partyRows,
+  ]) {
+    row.src = urls[row.path] || "";
+    row.custom = row.path.startsWith("party/portraits/");
+  }
+  for (const group of ["maids", "men"]) {
+    next[group] = next.partyRows
+      .filter((row) => row.group === group)
+      .map((row) => ({
+        ...row,
+        showInitial: true,
+        framing: row.path.match(/^party\/bridesmaid-(\d)\.jpg$/)?.[1],
+      }));
+  }
+  data = {
+    ...next,
+    bridalPhotoCount: 5,
+    eniolaAdded: true,
+    sopoluchiUpdated: true,
+    beautyPicksAdded: true,
+    enuguTailorPicksAdded: true,
+    stayOrderUpdated: true,
+  };
+  music.src = urls[next.music];
+  document.title = data.names;
+  $("welcome").textContent = data.welcome;
+}
+if (privateMedia && window.parent !== window && pageOptions.has("preview")) {
+  window.previewInvitation = (documentData, tab, section) => {
+    previewStory = true;
+    completed = section === "Gallery";
+    step = 0;
+    gate.open = false;
+    applyContent(documentData);
+    render();
+    go(tab);
+    if (section === "Homepage") $("details").scrollIntoView();
+  };
+}
 async function unlock() {
   if (gate.classList.contains("opening")) return;
   if (code.readOnly) return;
@@ -547,22 +570,7 @@ async function unlock() {
         code.select();
         return;
       }
-      const urls = await response.json();
-      data.items.forEach(
-        (item, i) => (item.src = urls[`assets/photos/photo-${i}.webp`]),
-      );
-      for (const person of data.maids) {
-        if (person.framing)
-          person.src = urls[`assets/party/bridesmaid-${person.framing}.jpg`];
-      }
-      if (Array.isArray(urls.party)) {
-        for (const group of ["maids", "men"]) {
-          data[group] = urls.party
-            .filter((person) => person.group === group)
-            .map((person) => ({ ...person, showInitial: true }));
-        }
-      }
-      music.src = urls["assets/audio/golibe-live.mp3"];
+      applyContent(await response.json());
       message.textContent = "";
     } catch {
       message.textContent = "Unable to connect. Please try again.";
@@ -577,7 +585,7 @@ async function unlock() {
   }
   loadStory();
   render();
-  music.play().catch(() => {});
+  if (data.autoplay !== false) music.play().catch(() => {});
   code.blur();
   code.readOnly = true;
   gate.classList.add("opening");
@@ -1005,52 +1013,6 @@ const labels = [
   "Wedding Party",
   "FAQ",
 ];
-const extra = {
-  ...homeText,
-  mapPin: [
-    "Google Maps link for the venue entrance",
-    "https://www.google.com/maps/search/?api=1&query=6.1811875%2C7.4645625",
-  ],
-  directions: [
-    "Getting there",
-    "We’ll share arrival directions and the meeting point here before the wedding.",
-  ],
-  events: [
-    "Wedding day",
-    "Join our families in Awgu for our traditional wedding. We’ll share the timings for the day here.",
-  ],
-  travel: [
-    "Travel",
-    "If you’re staying in Enugu City, please allow time for the journey to Awgu.",
-  ],
-  accommodation: [
-    "Accommodation",
-    "If you’re staying in Enugu for our wedding weekend, here are a few hotels to explore. Please contact your chosen hotel directly for rates and availability.",
-  ],
-  recommendations: [
-    "Introduction",
-    "Our Enugu guide includes places to eat, things to do and people to help you get ready for the wedding.",
-  ],
-  party: [
-    "Wedding party",
-    "Maid of honour\nDoris\n\nMore introductions to come.",
-  ],
-  dress: [
-    "Dress code",
-    "We’d love to see our guests in mint, olive or sage green.",
-  ],
-  faq: [
-    "Further information",
-    "Please check back here for updates as the day approaches.",
-  ],
-  reply: ["RSVP message", "We’d love to celebrate with you."],
-  fabric: [
-    "Ákwà Òtù message",
-    "We’ll share fabric choices, prices and collection details here.",
-  ],
-  anko: ["Anko · fabric order link", ""],
-  rsvp: ["RSVP · Joy or Zola guest link", ""],
-};
 const value = (k) => data[k] ?? extra[k][1];
 let active = 0,
   pic = 0;
@@ -1148,36 +1110,6 @@ function journey(pair) {
  <figcaption>Owelli Court · Awgu, Enugu State</figcaption>
  <small>Map adapted from <a href="https://mapsvg.com/maps/nigeria" target="_blank" rel="noopener">MapSVG</a> via @svg-maps · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small>`;
 }
-const hotelDefaults = [
-  [
-    "The Andover Hotel",
-    "23 Vosan Drive, adjacent to the NDLEA office, Enugu",
-    "theandover.hotel",
-  ],
-  [
-    "Hotel Oranto Enugu",
-    "Plot 556, Akanu Ibiam International Airport, Emene, Enugu",
-    "hotelorantoenugu",
-  ],
-  [
-    "Ristop Luxury Hotel",
-    "11 Nteje Street, New Haven, Enugu",
-    "ristopluxuryhotel",
-  ],
-  [
-    "Hotel Presidential by Amber",
-    "80 Presidential Road, Independence Layout, Enugu",
-    "hotelpresidentialbyamber",
-  ],
-  [
-    "Topx Santorini Exclusive Hotel",
-    "87 Nza Street, Independence Layout, Enugu",
-    "topxsantoriniexclusivehotel",
-  ],
-].map(([name, address, instagram]) => ({ name, address, instagram }));
-const airDefault =
-  "If you’d prefer an Airbnb in Enugu, please contact me directly. I’d be happy to help you find a place and arrange your booking.\nWith love, Chidera";
-const airContact = "+234 703 368 1006";
 function stayField(parent, obj, key, label, check, type = "text") {
   const wrap = el("label", label, parent),
     input = el(type === "textarea" ? "textarea" : "input", "", wrap);
@@ -1199,57 +1131,9 @@ function stayField(parent, obj, key, label, check, type = "text") {
   };
   validate();
 }
-const pickTypes = {
-  food: "Restaurants",
-  fun: "Activities",
-  tailors: "Tailors",
-  makeup: "Makeup Artists",
-  hair: "Hairstylists",
-};
 function includeBeautyPicks() {
   if (data.beautyPicksAdded || preset) return;
   const picks = (data.picks ??= {});
-  const artists = {
-    makeup: [
-      {
-        name: "Isabel Makeover",
-        link: "@isabelmakeover",
-        note: "Bridal and event makeup in Enugu, across the South East and in Lagos. Available to travel.",
-        phone: "07063685871",
-        wa: "07063685871",
-      },
-      {
-        name: "Noraniks",
-        link: "@noraniks",
-        note: "Bridal, event and photoshoot makeup, semi-permanent brows and lash extensions. Available to travel.",
-        wa: "https://wa.me/message/GPRMJ5Z2NX4MC1",
-      },
-      {
-        name: "Veth’s Glam",
-        link: "@veths_glam",
-        note: "Bridal, casual and event makeup. Send a message on Instagram to book.",
-        address: "111 Goshen Estate Road, after Aston Villa, Enugu",
-      },
-      {
-        name: "Juval Artistry",
-        link: "@juval_artistry",
-        note: "Bridal and luxury event makeup in Enugu. Available to travel.",
-      },
-      {
-        name: "Sparkles Makeover",
-        link: "@sparkles_makeoverr",
-        note: "Studio walk-ins and home appointments in Enugu. Available to travel.",
-      },
-    ],
-    hair: [
-      {
-        name: "Hair by Obi",
-        link: "@hairbyobi",
-        note: "Enugu hairstylist. Call or send a message on Instagram to book.",
-        phone: "08160402781",
-      },
-    ],
-  };
   for (const [key, items] of Object.entries(artists)) {
     const list = (picks[key] ??= []);
     for (const item of items) {
@@ -1272,47 +1156,9 @@ function includeTailorPicks() {
   if (preset || data.enuguTailorPicksAdded) return;
   const picks = (data.picks ??= {});
   const tailors = (picks.tailors ??= []);
-  const recommendations = [
-    ...(!data.tailorPicksAdded
-      ? [
-          {
-            name: "Dorhann By Hannah",
-            link: "@dorhann_",
-            wa: "+2349160005161",
-            address: "Lagos",
-            note: "Custom bridal and aso ebi outfits with worldwide shipping. Enquiries via WhatsApp only.",
-          },
-          {
-            name: "Xtravikky Styling",
-            link: "@xtravikky_styling",
-            wa: "08144915708",
-            address: "Enugu",
-            note: "Bridal, aso ebi, ready-to-wear and custom dresses with worldwide delivery.",
-          },
-        ]
-      : []),
-    {
-      name: "Oma Reels Apparel",
-      link: "@omareels_apparel",
-      wa: "https://wa.link/zxazqs",
-      address: "6 Ezeani Close, New Haven, Enugu",
-      note: "Bespoke bridal and evening wear with worldwide shipping.",
-    },
-    {
-      name: "Altaé Atelier",
-      link: "@altae_official",
-      wa: "https://wa.me/message/MWOHPYZBEEK7A1",
-      address: "Enugu",
-      note: "Bridal wear, custom dresses and bespoke garments with worldwide shipping.",
-    },
-    {
-      name: "La Divas Couture",
-      link: "@ladivas.couture",
-      wa: "+2349037533369",
-      address: "Enugu",
-      note: "Bridal styling, bespoke outfits and bulk aso ebi orders. Nationwide delivery. By appointment only.",
-    },
-  ];
+  const recommendations = data.tailorPicksAdded
+    ? tailorsDefault.slice(2)
+    : tailorsDefault;
   for (const recommendation of recommendations) {
     const hasMatch = tailors.some(
       (entry) =>
@@ -1533,6 +1379,7 @@ function showHotels(box) {
             [h.name, h.address, "Nigeria"].filter(Boolean).join(", "),
           ),
       );
+      if (/^https:\/\//i.test(h.booking)) add("Book", h.booking);
       const handle = h.instagram.trim().replace(/^@/, "");
       if (/^[a-zA-Z0-9_][a-zA-Z0-9._]{0,29}$/.test(handle))
         add("Instagram", "https://www.instagram.com/" + handle + "/");
@@ -1543,7 +1390,9 @@ function showHotels(box) {
             wa +
             "?text=" +
             encodeURIComponent(
-              "Hello, could you confirm your room rates and availability for the weekend of 2 January 2028?",
+              "Hello, could you confirm your room rates and availability for " +
+                data.date +
+                "?",
             ),
         ).className = "whatsapp";
     });
@@ -1560,77 +1409,17 @@ function showHotels(box) {
   }
 }
 function showFlightRoutes(box) {
-  const routes = [
-    [
-      "United Kingdom · London Gatwick (LGW)",
-      "Air Peace nonstop to Lagos or Abuja.",
-      ["LOS", "ABV"],
-    ],
-    [
-      "United Kingdom · London Heathrow (LHR)",
-      "British Airways nonstop to Lagos or Abuja, Virgin Atlantic nonstop to Lagos, or Air Peace nonstop to Abuja.",
-      ["LOS", "ABV"],
-    ],
-    [
-      "United Kingdom · Manchester (MAN)",
-      "Turkish Airlines via Istanbul to Lagos.",
-      ["LOS"],
-    ],
-    [
-      "United Kingdom · Glasgow (GLA)",
-      "Check British Airways via London Heathrow (LHR) to Lagos or Abuja.",
-      ["LOS", "ABV"],
-    ],
-    [
-      "Italy · Rome (FCO)",
-      "Check Turkish Airlines via Istanbul to Lagos.",
-      ["LOS"],
-    ],
-    [
-      "Norway · Oslo (OSL)",
-      "Check KLM via Amsterdam (AMS) to Lagos, or Lufthansa via Frankfurt (FRA) to Abuja. Turkish Airlines via Istanbul to Lagos is another option.",
-      ["LOS", "ABV"],
-    ],
-    [
-      "Spain · Madrid (MAD)",
-      "Check Turkish Airlines via Istanbul to Lagos.",
-      ["LOS"],
-    ],
-    ["Germany · Frankfurt (FRA)", "Lufthansa nonstop to Abuja.", ["ABV"]],
-    [
-      "USA · Dallas–Fort Worth (DFW)",
-      "Qatar Airways via Doha to Lagos.",
-      ["LOS"],
-    ],
-    [
-      "USA · Washington Dulles (IAD)",
-      "United Airlines nonstop to Lagos.",
-      ["LOS"],
-    ],
-    ["USA · Atlanta (ATL)", "Delta nonstop to Lagos.", ["LOS"]],
-    ["South Africa · Johannesburg (JNB)", "Air Peace to Lagos.", ["LOS"]],
-    [
-      "Botswana · Gaborone (GBE)",
-      "Air Botswana to Johannesburg, then Air Peace to Lagos.",
-      ["LOS"],
-    ],
-    [
-      "Russia · Moscow Vnukovo (VKO)",
-      "Turkish Airlines via Istanbul to Lagos.",
-      ["LOS"],
-    ],
-  ];
-  const airports = { LOS: "Lagos (LOS)", ABV: "Abuja (ABV)" };
+  const routes =
+    data.routes?.map((r) => [
+      r.departure,
+      r.route,
+      r.via ? r.via.split(",") : [],
+    ]) || defaultRoutes;
   const section = el("section", "", box);
   section.className = "flightRoutes";
-  el("h3", "Flights to Enugu", section);
-  const deadline = el("p", "", section);
-  el("strong", "Please arrive in Enugu by 28 December 2027.", deadline);
-  el(
-    "p",
-    "Choose your departure airport below. Check flight schedules for your travel dates before booking. If you book separate tickets, allow time for immigration, baggage collection and domestic check-in.",
-    section,
-  );
+  el("h3", data.flightTitle ?? flightText.flightTitle, section);
+  el("strong", data.arrival ?? flightText.arrival, el("p", "", section));
+  el("p", data.flightGuide ?? flightText.flightGuide, section);
   for (const [departure, route, connections] of routes) {
     const card = el("details", "", section);
     el("summary", departure, card);
@@ -1638,27 +1427,28 @@ function showFlightRoutes(box) {
     legs.className = "flightLegs";
     el("h4", "International flight", legs);
     el("p", route, legs);
-    el("h4", "Domestic flight to Enugu", legs);
+    if (connections.length) el("h4", "Domestic flight to Enugu", legs);
     for (const code of connections) {
-      const airlines = code === "LOS" ? "Enugu Air or Air Peace" : "Enugu Air";
-      el(
-        "p",
-        airports[code] +
-          " to Akanu Ibiam International Airport, Enugu (ENU). Check " +
-          airlines +
-          " for your dates.",
-        legs,
-      );
+      const key = code === "LOS" ? "lagos" : "abuja";
+      el("p", data[key] ?? flightText[key], legs);
     }
-    const enugu = el("a", "Check Enugu Air", legs);
-    enugu.href = "https://www.enuguairlines.ng/";
-    enugu.target = "_blank";
-    enugu.rel = "noopener noreferrer";
-    if (connections.includes("LOS")) {
-      const peace = el("a", "Check Air Peace", legs);
-      peace.href = "https://flyairpeace.com/";
-      peace.target = "_blank";
-      peace.rel = "noopener noreferrer";
+    for (const [key, title] of [
+      ["enuguLink", "Check Enugu Air"],
+      ["peaceLink", "Check Air Peace"],
+    ]) {
+      const href = data[key] ?? flightText[key];
+      if (
+        !connections.length ||
+        !href ||
+        !/^https:\/\//i.test(href) ||
+        (key === "peaceLink" && !connections.includes("LOS"))
+      )
+        continue;
+      Object.assign(el("a", title, legs), {
+        href,
+        target: "_blank",
+        rel: "noopener noreferrer",
+      });
     }
   }
 }
@@ -1710,19 +1500,16 @@ function go(i) {
     }
   }
   if (i === 2) {
-    journey(box);
+    if (data.showMap !== false) journey(box);
     const connection = p("");
     connection.className = "domesticFlightNotice";
-    el(
-      "strong",
-      "After landing in Lagos (LOS) or Abuja (ABV), you’ll need to take a domestic flight to Enugu (ENU).",
-      connection,
-    );
+    el("strong", data.connection ?? flightText.connection, connection);
     p(value("travel"));
     showFlightRoutes(box);
     heading("Getting to our venue");
     p(data.venue);
-    if (value("directions") !== extra.directions[1]) p(value("directions"));
+    if (data.routes || value("directions") !== extra.directions[1])
+      p(value("directions"));
     if (
       valid("mapPin") &&
       (value("mapPin") !== extra.mapPin[1] || /owelli/i.test(data.venue))
@@ -1746,6 +1533,10 @@ function go(i) {
     heading(data.date);
     p(data.venue);
     p(value("events"));
+    for (const event of data.schedule || []) {
+      heading([event.time, event.name].filter(Boolean).join(" · "));
+      p(event.address);
+    }
   }
   if (i === 7) partyView(box);
   if (i === 4) {
@@ -1757,27 +1548,31 @@ function go(i) {
     showPicks(box);
   }
   if (i === 8) {
-    for (let [q, a] of [
-      ["What should I wear?", value("dress")],
-      ["When and where is the wedding?", data.date + "\n" + data.venue],
-      ["Where can I stay?", value("accommodation")],
-      [
-        "How do I RSVP?",
-        valid("rsvp")
-          ? "Use the RSVP tab to send your reply."
-          : "We’ll open RSVPs closer to the wedding.",
-      ],
-      ["Anything else to know?", value("faq")],
-    ]) {
+    const answers = {
+      dress: value("dress"),
+      date: data.date,
+      venue: data.venue,
+      accommodation: value("accommodation"),
+      faq: value("faq"),
+      rsvp: valid("rsvp")
+        ? "Use the RSVP tab to send your reply."
+        : "We’ll open RSVPs closer to the wedding.",
+    };
+    for (const { question: q, answer } of data.faqs ??
+      initialContent([]).faqs) {
+      const a = answer.replace(
+        /\{(dress|date|venue|accommodation|faq|rsvp)\}/g,
+        (_, key) => answers[key],
+      );
       let d = el("details");
       el("summary", q, d);
       el("p", a, d);
-      if (q === "Where can I stay?") {
+      if (answer.includes("{accommodation}")) {
         const b = el("button", "View accommodation →", d);
         b.className = "stayLink";
         b.onclick = () => go(4);
       }
-      if (q.startsWith("What")) {
+      if (answer.includes("{dress}")) {
         d.open = true;
         if (valid("anko")) {
           let order = el("a", "Order Ákwà Òtù ↗", d);
@@ -1785,27 +1580,35 @@ function go(i) {
           order.target = "_blank";
           order.rel = "noopener";
         }
-        if (!data.dress || data.dress === extra.dress[1]) {
-          let w = el("div", "", d);
-          w.id = "swatches";
-          ["Mint", "Olive", "Sage"].forEach((s, k) =>
-            el("span", s, w).style.setProperty(
-              "--tone",
-              ["#b6dfca", "#7d8442", "#a1b49a"][k],
-            ),
-          );
-        }
+        if (data.colors || !data.dress || data.dress === extra.dress[1])
+          swatches(d);
       }
     }
   }
+  function swatches(parent) {
+    const w = el("div", "", parent);
+    w.id = "swatches";
+    for (const color of data.colors ?? initialContent([]).colors)
+      el("span", color.name, w).style.setProperty("--tone", color.tone);
+  }
   if (i === 3) {
     p(value("dress"));
+    if (data.colors?.length) swatches(box);
+    for (const item of data.inspiration || []) {
+      const figure = el("figure", "", box);
+      const image = el("img", "", figure);
+      image.src = item.src;
+      image.alt = item.caption;
+      image.style.maxWidth = "100%";
+      el("figcaption", item.caption, figure);
+    }
     if (!valid("anko") || value("fabric") !== extra.fabric[1])
       p(value("fabric"));
     link("anko", "View fabrics & order ↗");
   }
   if (i === 1) {
     p(value("reply"));
+    if (data.deadline) p(data.deadline);
     heading(data.date);
     if (valid("rsvp")) link("rsvp", "Send your RSVP ↗");
     else p("RSVPs will open closer to the wedding.");

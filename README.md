@@ -8,7 +8,7 @@ Open this repository folder in VS Code. In its terminal, run `python -m http.ser
 
 ## Deployment status
 
-This snapshot still uses browser-local editing. Before deploying publicly, replace the existing browser-based invitation gate with server-side access controls, protect private media, and connect the admin editor to shared storage. A GitHub commit does not publish the guest site.
+Netlify serves the private build from `dist`. Guest access and publishing run through Netlify Functions with Supabase Storage. Use the website editor below for live edits.
 
 ## Development
 
@@ -22,11 +22,12 @@ Keep the same host and port to access existing IndexedDB drafts.
   in `audio/`, `images/`, `photos/` and `party/`.
 - `legacy/` preserves the unused standalone player and stylesheet.
 - `tests/` contains unit and browser tests. `.github/workflows/` runs them in CI.
+- `js/defaults.js` supplies the initial invitation content to the site and server.
 - `js/app.js` coordinates the UI, browser draft storage and downloads.
 - `js/rules.js` validates backups and formats guest links and rates.
 - `js/media.js` prepares photos, resolves export assets and builds archives.
   Keep the classic scripts in order and mark them with `data-app` so downloads
-  can embed them. Serve all three files with the page.
+  can embed them. Serve all four files with the page.
 
 Run `npm ci`, `node --test` and `node scripts/build.mjs` with Node 24 before running the browser test. For the browser test, use Python 3.12 in a
 virtual environment and run the following from the repository root.
@@ -48,7 +49,7 @@ and the `dist` publish directory specified in netlify.toml. Never deploy the rep
 root or an editor export as the private site. The local editor still uses bundled
 files and the old demo PIN. Editor changes stay local.
 
-Before merging the private media branch, set production variables in Netlify.
+Set production variables in Netlify.
 Keep privileged credentials out of preview builds, branch deploys and agent runs.
 If contexts inherit production values, override those with inert values and use
 only trusted builds. Restrict who can change deployed code.
@@ -74,22 +75,37 @@ in a private window. Check that /assets/photos/photo-0.webp returns 404.
 Preview builds omit private media and need an isolated staging configuration
 to unlock. Never enable production credentials for untrusted previews.
 
-Only the listed media are gated. The HTML and event details remain public.
+The original HTML and default details remain public. The current published content and signed media are returned after the guest password check.
 Signed URLs can be shared and expire after one hour. Reload and unlock again
 to refresh them. Old deploys, downloads and Git history can still contain
 personal media. Restrict those separately. The original photos remain in the
 repository for the local editor and first upload.
 
-## Wedding party editor
+## Website editor
 
-Set a unique random production secret named `WEDDING_ADMIN_CODE` in Netlify
-(16+ ASCII characters, different from the guest password and API keys).
-Redeploy and visit `/admin/`. Enter this password to edit names and roles,
-select portraits and add bridesmaids or groomsmen. Publish once to share
-changes with guests when they reopen the invitation. Empty entries stay hidden.
-Use one editing session at a time because publishing replaces the entire list.
+Use `/admin/` with the Netlify production secret `WEDDING_ADMIN_CODE`
+(16+ random ASCII characters, different from guest access and API keys).
+The same editor manages all invitation tabs. The local editor at
+`/?edit=photos` remains separate and cannot publish changes to Supabase.
 
-The private wedding-media bucket must allow JPEG and JSON. Photos are resized
-in the browser and uploaded under party/portraits/. The roster is stored at
-party/members.json. Removing an entry hides it without deleting stored files.
-The local invitation editor and its exports do not sync this roster.
+- Our story controls the opening scroll. Its last photo anchors the rotating
+  Gallery. Reorder using a card heading or the arrows.
+- Preview opens the current section inside the guest site without saving.
+  Save draft persists the whole invitation. Publish changes sends all edited
+  sections live the next time a guest unlocks. Reopen the editor to refresh
+  expired media URLs. Save before leaving.
+- Version history loads any of the last 20 publications or the initial
+  invitation for editing. Publish to restore it. Settings changes guest
+  access immediately using a salted scrypt hash. Reset to the Netlify
+  password there. Password changes are separate from content restores.
+- Concurrent saves use numbered, create-only revisions. Reload after a conflict
+  and reapply any unsaved edits. There is one shared draft.
+- Allow JPEG and JSON in private wedding-media, and MP3 in wedding-audio.
+  The initial roster comes from party/members.json when present. The editor
+  saves snapshots in cms/ and uploads resized images under party/portraits/.
+  Music uploads go directly to Storage via a signed PUT URL (50 MB maximum
+  or the bucket limit if lower). Uploads happen on selection. Removing an
+  item does not erase its file, so earlier versions can still use it.
+- Keep the cms/ directory private and reserved for the editor. All saved
+  revisions remain in storage, including drafts and previous password hashes.
+  Existing guest sessions and signed links are not revoked by password changes.
