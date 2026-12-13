@@ -107,6 +107,14 @@ async function embedPhotos(draft, resolve, keys = ["items", ...albumKeys]) {
 }
 async function exportDocument(original) {
   const doc = original.cloneNode(true);
+  // Embedded CSS resolves URLs relative to the exported HTML.
+  const link = doc.querySelector('link[rel="stylesheet"]');
+  const response = await fetch(link.getAttribute("href"));
+  if (!response.ok) throw Error("Unable to load invitation styles");
+  const style = document.createElement("style");
+  style.textContent = (await response.text()).replaceAll("url(../assets/", "url(assets/");
+  link.replaceWith(style);
+
   for (const script of doc.querySelectorAll("script[data-app][src]")) {
     const response = await fetch(script.getAttribute("src"));
     if (!response.ok) throw Error("Unable to load invitation scripts");

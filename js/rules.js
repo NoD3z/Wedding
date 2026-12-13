@@ -43,6 +43,17 @@ function pickLink(raw) {
   } catch {}
 }
 
+// Older IndexedDB drafts and version 1 backups used root-relative filenames.
+function migratePhotoPaths(draft) {
+  for (const key of ["items", "maids", "men", "reel"]) {
+    for (const item of draft[key] || []) {
+      if (/^photo-[0-5]\.webp$/.test(item.src)) item.src = "assets/photos/" + item.src;
+      if (/^bridesmaid-[1-5]\.jpg$/.test(item.src)) item.src = "assets/party/" + item.src;
+    }
+  }
+  return draft;
+}
+
 function validateBackup({ version, draft }) {
   if (
     version !== 1 ||
@@ -52,7 +63,7 @@ function validateBackup({ version, draft }) {
       (x) =>
         typeof x.year === "string" &&
         typeof x.caption === "string" &&
-        /^(photo-[0-5]\.webp$|data:image\/jpeg;base64,)/.test(x.src),
+        /^((?:assets\/photos\/)?photo-[0-5]\.webp$|data:image\/jpeg;base64,)/.test(x.src),
     ) ||
     !["names", "date", "venue"].every((k) => typeof draft[k] === "string")
   )
@@ -73,4 +84,4 @@ function validateBackup({ version, draft }) {
   return draft;
 }
 if (typeof module !== "undefined")
-  module.exports = { digitsOf, contactLink, rateOf, pickLink, validateBackup };
+  module.exports = { migratePhotoPaths, digitsOf, contactLink, rateOf, pickLink, validateBackup };

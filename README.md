@@ -1,6 +1,6 @@
 # Love Is Isibor
 
-V1 is the saved ChatGPT Sites version 46. Its website files are at the repository root. It includes the gallery and other assets from the saved version. Browser-only edits were outside that saved version.
+V1 is the saved ChatGPT Sites version 46. The site entry point remains at the repository root. It includes the gallery and other assets from the saved version. Browser-only edits were outside that saved version.
 
 ## Preview in VS Code
 
@@ -16,7 +16,12 @@ Serve the repository root over HTTP. Open `/?edit=photos` for the local editor.
 The old `music-test.html` address forwards to the same invitation, including its query string.
 Keep the same host and port to access existing IndexedDB drafts.
 
-- `index.html` contains the markup, styles and embedded fonts.
+- `index.html` contains the invitation markup.
+- `css/invitation.css` holds the styles and embedded fonts.
+- `assets/` groups audio, decorative images, story photos and party portraits
+  in `audio/`, `images/`, `photos/` and `party/`.
+- `legacy/` preserves the unused standalone player and stylesheet.
+- `tests/` contains unit and browser tests. `.github/workflows/` runs them in CI.
 - `js/app.js` coordinates the UI, browser draft storage and downloads.
 - `js/rules.js` validates backups and formats guest links and rates.
 - `js/media.js` prepares photos, resolves export assets and builds archives.

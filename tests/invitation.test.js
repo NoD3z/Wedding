@@ -39,7 +39,7 @@ test("backup validation preserves local stories and rejects external photos", ()
     names: "A",
     date: "B",
     venue: "C",
-    items: [{ year: "2020", caption: "Hi", src: "photo-0.webp" }],
+    items: [{ year: "2020", caption: "Hi", src: "assets/photos/photo-0.webp" }],
   };
   assert.equal(validateBackup({ version: 1, draft }), draft);
   assert.throws(() => validateBackup({ version: 2, draft }));
@@ -84,4 +84,16 @@ test("failed media fetch prevents an incomplete export", async () => {
     }),
     /missing/,
   );
+});
+
+test("legacy draft paths migrate once without rewriting embedded media", () => {
+  const { migratePhotoPaths } = require("../js/rules");
+  const draft = {
+    items: [{ src: "photo-0.webp" }],
+    maids: [{ src: "bridesmaid-1.jpg" }, { src: "data:image/jpeg;base64,AA==" }],
+  };
+  migratePhotoPaths(migratePhotoPaths(draft));
+  assert.equal(draft.items[0].src, "assets/photos/photo-0.webp");
+  assert.equal(draft.maids[0].src, "assets/party/bridesmaid-1.jpg");
+  assert.equal(draft.maids[1].src, "data:image/jpeg;base64,AA==");
 });

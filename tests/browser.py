@@ -30,7 +30,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
     page.goto(root + "music-test.html?edit=photos")
     page.wait_for_selector("#editor[open]")
     assert page.evaluate("""async () => {
-        const file = await (await fetch("photo-0.webp")).blob();
+        const file = await (await fetch("assets/photos/photo-0.webp")).blob();
         const image = new Image();
         image.src = await preparePhoto(file, 64);
         await image.decode();
@@ -38,8 +38,8 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
             Math.max(image.width, image.height) === 64;
     }""")
     page.evaluate("""() => {
-        data.men = [{name:'Test',src:'bridesmaid-1.jpg'}];
-        data.reel = [{caption:'Test',src:'bridesmaid-2.jpg'}];
+        data.men = [{name:'Test',src:'assets/party/bridesmaid-1.jpg'}];
+        data.reel = [{caption:'Test',src:'assets/party/bridesmaid-2.jpg'}];
     }""")
     for action in ("backup", "publishZip", "export"):
         with page.expect_download() as result:

@@ -18,7 +18,7 @@ let data = preset || {
   ].map((caption, i) => ({
     caption,
     year: ["2018", "2020", "2022", "2024", "2025", "2026"][i],
-    src: "photo-" + i + ".webp",
+    src: "assets/photos/photo-" + i + ".webp",
   })),
 };
 $("editLink").hidden = !!preset;
@@ -74,9 +74,9 @@ function paintReel() {
   else
     list = [
       last,
-      { src: data["art01.png"] || "art01.png", art: true },
+      { src: data["art01.png"] || "assets/images/art01.png", art: true },
       { ...last, detail: true },
-      { src: data["art08.png"] || "art08.png", art: true },
+      { src: data["art08.png"] || "assets/images/art08.png", art: true },
     ];
   strip.replaceChildren();
   const group = list.length;
@@ -146,7 +146,7 @@ function includeBridesmaids() {
   data.maids ??= [];
   bridalPhotos.forEach((name, i) => {
     if (i < seen) return;
-    const src = "bridesmaid-" + (i + 1) + ".jpg";
+    const src = "assets/party/bridesmaid-" + (i + 1) + ".jpg";
     if (data.maids.some((x) => x.src === src)) return;
     let slot = data.maids.find((x) => !x.src && !x.name && !x.role);
     if (!slot) {
@@ -599,7 +599,7 @@ if (!preset && !publishedView)
       };
       q.onsuccess = () => {
         if (q.result && !$("editor").open) {
-          data = q.result;
+          data = migratePhotoPaths(q.result);
           render();
         }
         openDraft();
@@ -759,7 +759,7 @@ $("editor").onclose = () => {
   else draw();
 };
 $("add").onclick = () => {
-  data.items.push({ year: "", caption: "A new chapter", src: "photo-0.webp" });
+  data.items.push({ year: "", caption: "A new chapter", src: "assets/photos/photo-0.webp" });
   rows();
   save();
   $("rows").lastChild.scrollIntoView({ block: "center" });
@@ -780,18 +780,18 @@ $("export").onclick = async () => {
     let doc = await exportDocument(original),
       copy = structuredClone(data);
     await embedPhotos(copy, inline);
-    for (const a of ["art01.png", "art08.png"])
-      if (!copy.reel?.length) copy[a] = await inline(a);
+    for (const a of ["assets/images/art01.png", "assets/images/art08.png"])
+      if (!copy.reel?.length) copy[a.split("/").pop()] = await inline(a);
     let style = doc.querySelector("style");
-    doc.querySelector(".sealmark").src = await inline("imprint-gold.svg");
+    doc.querySelector(".sealmark").src = await inline("assets/images/imprint-gold.svg");
     for (let im of doc.querySelectorAll(".lettering"))
       im.src = await inline(im.getAttribute("src"));
     for (let path of [
-      "imprint-gold.svg",
-      "envelope.webp",
-      "art08.png",
-      "art05.png",
-      "art01.png",
+      "assets/images/imprint-gold.svg",
+      "assets/images/envelope.webp",
+      "assets/images/art08.png",
+      "assets/images/art05.png",
+      "assets/images/art01.png",
     ])
       style.textContent = style.textContent.replaceAll(
         path,
@@ -845,7 +845,7 @@ $("draftFile").onchange = async (e) => {
     if (!file) return;
     const draft = validateBackup(JSON.parse(await file.text()));
     if (confirm("Replace your current browser draft with this backup?")) {
-      data = draft;
+      data = migratePhotoPaths(draft);
       save();
       $("editLink").click();
     }
@@ -872,14 +872,14 @@ $("publishZip").onclick = async () => {
       files.set(name, new Uint8Array(await res.arrayBuffer()));
     }
     for (let name of [
-      "imprint-gold.svg",
-      "envelope.webp",
-      "art01.png",
-      "art05.png",
-      "art08.png",
-      "art21.png",
-      "art22.png",
-      "golibe-live.mp3",
+      "assets/images/imprint-gold.svg",
+      "assets/images/envelope.webp",
+      "assets/images/art01.png",
+      "assets/images/art05.png",
+      "assets/images/art08.png",
+      "assets/images/art21.png",
+      "assets/images/art22.png",
+      "assets/audio/golibe-live.mp3",
     ])
       await addFile(name);
     for (const k of albumKeys)
