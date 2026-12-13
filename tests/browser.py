@@ -1,0 +1,63 @@
+"""Run from the repository root with Python Playwright and Chromium."""
+import shutil
+import tempfile
+import threading
+import zipfile
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+def check(page, url):
+    page.goto(url)
+    page.locator("#code").fill("0000")
+    assert "Incorrect" in page.locator("#message").inner_text()
+    page.locator("#code").fill("2018")
+    page.wait_for_selector("main:not([hidden])")
+    page.wait_for_function("document.querySelector('#first').naturalWidth > 0")
+
+
+with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, \
+        tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    root = f"http://127.0.0.1:{server.server_port}/"
+    browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+    page = browser.new_page(reduced_motion="reduce")
+    page.set_default_timeout(10000)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    check(page, root)
+    page.goto(root + "music-test.html?edit=photos")
+    page.wait_for_selector("#editor[open]")
+    assert page.evaluate("""async () => {
+        const file = await (await fetch("photo-0.webp")).blob();
+        const image = new Image();
+        image.src = await preparePhoto(file, 64);
+        await image.decode();
+        return image.src.startsWith("data:image/jpeg;base64,") &&
+            Math.max(image.width, image.height) === 64;
+    }""")
+    page.evaluate("""() => {
+        data.men = [{name:'Test',src:'bridesmaid-1.jpg'}];
+        data.reel = [{caption:'Test',src:'bridesmaid-2.jpg'}];
+    }""")
+    for action in ("backup", "publishZip", "export"):
+        with page.expect_download() as result:
+            page.evaluate("id => document.getElementById(id).click()", action)
+        result.value.save_as(Path(tmp) / action)
+    page.evaluate("text => validateBackup(JSON.parse(text)) && true",
+                  (Path(tmp) / "backup").read_text())
+    with zipfile.ZipFile(Path(tmp) / "publishZip") as archive:
+        assert archive.testzip() is None
+        assert {"index.html", "men-0.jpg", "reel-0.jpg"} <= set(archive.namelist())
+        assert b"script data-app src=" not in archive.read("index.html")
+    offline = Path(tmp) / "guest.html"
+    (Path(tmp) / "export").rename(offline)
+    page.context.set_offline(True)
+    page.route(root + "guest.html", lambda route: route.fulfill(path=offline))
+    check(page, root + "guest.html")
+    assert page.evaluate("""['men','reel','maids','items'].every(
+        key => data[key][0].src.startsWith('data:image/'))""")
+    assert not errors, errors
+    browser.close()
+    server.shutdown()
