@@ -164,6 +164,7 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
     check(page, root)
     assert page.locator("#respond").inner_text()=="RSVP"
     assert page.locator("#rsvpStatus").inner_text()=="RSVP link coming soon"
+    assert page.locator("#ceremony").inner_text()=="Ịgba Nkwụ Nwanyị"
     for width in (375,390):
         page.set_viewport_size({"width":width,"height":812})
         page.evaluate("document.fonts.ready")

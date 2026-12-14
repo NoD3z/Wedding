@@ -1,18 +1,18 @@
 const stationeryFiles = [
+  "assets/images/formal-card.png",
   ...[
     "frame",
     "grain",
     "bloom",
     "sprig",
-    "fold",
-    "coral",
-    "village",
     "knot",
     "calendar",
     "pin",
   ].map((name) => "assets/images/" + name + ".svg"),
   ...[
     "baskervville-latin-400-normal",
+    "noto-serif-latin-400-normal",
+    "noto-serif-vietnamese-400-normal",
     "baskervville-latin-400-italic",
     "pinyon-script-latin-400-normal",
     "cormorant-garamond-latin-600-italic",
@@ -320,6 +320,7 @@ function setupAlbums() {
 }
 
 function render() {
+  if (data.ceremony === "Igba Nkwu Nwanyi") data.ceremony = homeText.ceremony[1];
   if (
     typeof data.parents === "string" &&
     data.parents.trim() === "Mr Charles Udeani & Fredy Isibor"

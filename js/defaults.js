@@ -17,7 +17,7 @@ const base = {
 };
 const homeText = {
   special: ["Invitation · heading", ""],
-  ceremony: ["Invitation · ceremony", "Igba Nkwu Nwanyi"],
+  ceremony: ["Invitation · ceremony", "Ịgba Nkwụ Nwanyị"],
   originA: ["First family · hometown (optional)", ""],
   originB: ["Second family · hometown (optional)", ""],
   children: ["Invitation · children", "THEIR CHILDREN"],
@@ -271,6 +271,7 @@ const flightText = {
   peaceLink: "https://flyairpeace.com/",
 };
 function invitationUpdate(content) {
+  if (content.ceremony === "Igba Nkwu Nwanyi") content.ceremony = homeText.ceremony[1];
   if (content.fabrics) return content;
   const fabric = () => ({
     name: "",
