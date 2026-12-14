@@ -811,7 +811,6 @@ header,#tabs.open{background:var(--claret);color:#fff1d9}
 #stage #forever h2{font-weight:400}
 #sections,#invite{position:relative;isolation:isolate;text-align:center}
 #sections{--top:var(--bar);padding:calc(var(--bar) + clamp(76px,9vw,135px)) max(30px,7vw) 68px}
-#invite{--top:0px;width:min(100%,800px);margin:auto;padding:clamp(78px,11vw,108px) min(6%,62px) min(29vw,228px);background:var(--parchment);background-blend-mode:multiply,normal}
 #sections:before,#invite:before,#entry:before{content:"";position:absolute;inset:calc(var(--top,0px) + 10px) 10px 10px;border:clamp(23px,5vw,41px) solid transparent;border-image:url(../assets/images/frame.svg) 40 stretch;outline:none;pointer-events:none;z-index:-1}
 #entry:before{z-index:1}
 .corners,.landscape{position:absolute;inset:var(--top) 0 0;pointer-events:none;z-index:-1;overflow:hidden}
@@ -840,25 +839,45 @@ header,#tabs.open{background:var(--claret);color:#fff1d9}
 .fabric img{width:100%;border:1px solid var(--bronze);padding:4px}
 #sections .spread:has(.fabric){display:block}
 #sections .spread:has(.fabric) .illustration{display:none}
-#details{padding:0;scroll-margin-top:var(--bar)}
+@font-face{
+ font-family:"Cormorant Garamond";font-weight:600;font-style:italic;font-display:swap;
+ src:url(../assets/fonts/cormorant-garamond-latin-600-italic.woff2) format("woff2")
+}
+#details{padding:0 0 12px;scroll-margin-top:var(--bar)}
 #details:before,#details>.ornament,#details #names,#special:empty{display:none}
-#details #family{margin:0}
-#details #ceremony{font:400 clamp(30px,7.5vw,56px)/1.25 var(--serif);color:var(--olive);letter-spacing:0;margin:0}
-#family #familyLead,#family .small{color:var(--wine);margin:0 auto 10px}
-#family #parents{font:400 clamp(24px,5.9vw,41px)/1.17 var(--serif);color:var(--ink);letter-spacing:0;margin:0}
-#family .amp{color:var(--wine);font:normal .77em/1.1 var(--serif);margin:3px 0}
-#family #invitation{color:var(--olive);font:italic clamp(18px,4.7vw,29px)/1.4 var(--serif);white-space:pre-line;margin:24px auto;max-width:96%}
-#family #weddingNames{font:400 clamp(41px,10.8vw,84px)/1.16 var(--script);letter-spacing:0;color:var(--olive);margin:16px auto 0}
-#family #weddingNames .amp{font-size:.47em}
-.petals{display:flex;align-items:center;justify-content:center;color:var(--wine);gap:12px;font-size:28px;margin:12px auto}
-.petals:before,.petals:after{content:"";width:min(25%,134px);height:1px;background:currentColor}
-#details #date,#details #venue{color:var(--ink);border:0;padding:0;margin:7px auto;font:400 clamp(16px,4.2vw,25px)/1.45 var(--serif);max-width:none}
-#details #venue{font-size:clamp(14px,3.75vw,22px);margin-bottom:16px}
+#invite{
+ --top:0px;container-type:inline-size;width:min(100%,550px);margin:auto;padding:0;
+ min-height:min(140vw,770px);scroll-margin-top:calc(var(--bar) + 12px);
+ background:var(--parchment);background-blend-mode:multiply,normal
+}
+#invite:before{inset:2.3%;top:1.6%;bottom:1.6%;border-width:min(7vw,38px)}
+#invite .corners:before{width:25%;left:0;top:7%;transform:rotate(-29deg)}
+#invite .corners:after{width:19%;right:-1%;top:-1%}
+#invite .landscape{inset:0;background-size:76% auto;background-position:89% 97%}
+#invite .landscape:before{width:38%;bottom:-5%}
+#invite .landscape:after{top:39%;width:17%;right:-2%;transform:rotate(85deg);opacity:.87}
+#details #family{margin:0;padding:7cqi 9cqi 0;font-family:var(--serif)}
+#details #ceremony{font:400 6.5cqi/1.16 var(--serif);color:var(--olive);letter-spacing:-.025em;margin:0}
+#invite .knot{width:49cqi;margin:1.3cqi auto 1.6cqi}
+#family #familyLead,#family .small{color:var(--wine);font-size:max(11px,2.95cqi);line-height:1.2;letter-spacing:.21em;margin:0 auto 1cqi}
+#family #parents{font:400 max(19px,5.35cqi)/1.12 var(--serif);color:var(--ink);letter-spacing:0;margin:0}
+#family .amp{color:var(--wine);font:italic 4.5cqi/1 var(--serif);margin:0}
+#family #invitation{color:var(--olive);font:italic max(14px,4cqi)/1.18 var(--serif);white-space:pre-line;margin:2.4cqi auto 3cqi}
+#family #weddingNames{font:italic 600 10.6cqi/.99 "Cormorant Garamond",serif;letter-spacing:-.025em;color:var(--olive);margin:0}
+#family #weddingNames .amp{line-height:.95}
+#invite .petals{display:flex;align-items:center;justify-content:center;color:var(--wine);gap:1cqi;font:4cqi/1 var(--serif);margin:1.6cqi auto}
+#invite .petals svg{width:4cqi;height:4cqi}
+#invite .petals:before,#invite .petals:after{content:"";width:29cqi;height:1px;background:currentColor}
+#details #date,#details #venue{color:var(--ink);border:0;padding:0 6%;margin:0 auto;font:400 max(14px,4cqi)/1.35 var(--serif);max-width:none}
+#details #venue{margin-top:.5cqi;font-size:max(13px,3.7cqi)}
 #date:before,#venue:before{content:"";display:inline-block;width:1em;height:1em;background:url(../assets/images/calendar.svg) center/contain no-repeat;vertical-align:-.1em;margin-right:.45em}
 #venue:before{background-image:url(../assets/images/pin.svg)}
-#details #day{background:var(--peach);border:1px solid var(--bronze);color:var(--olive)}
-#details button{font-size:clamp(16px,3vw,21px);padding:11px clamp(14px,3vw,28px);margin:5px;min-width:31%}
-#details #respond.coming{font-size:15px}
+#invite .cardActions{display:flex;justify-content:center;gap:3cqi;margin:3cqi auto 0;flex-wrap:wrap}
+#details .cardActions button{font-size:max(14px,3.85cqi);padding:1.7cqi 3cqi;min-width:31cqi;margin:0}
+#details #day{background:#ffdfc7;border:1px solid var(--bronze);color:var(--olive)}
+#details #respond{background:var(--wine);color:#fff3df}
+#rsvpStatus{font:italic max(12px,3.2cqi)/1.3 var(--serif);padding:1cqi 0 17cqi;color:var(--wine)}
+#rsvpStatus:empty{padding-bottom:22cqi}
 #tabs.open button{border-bottom:1px solid #c39d6960}
 @media(max-width:600px){
  #sections h2.pageheading{font-size:clamp(41px,12vw,68px)}
@@ -867,8 +886,6 @@ header,#tabs.open{background:var(--claret);color:#fff1d9}
  #sections:has(.pickGroup) h2.pageheading,#sections:has(#stayList) h2.pageheading{font-size:9.4vw}
  #sections .portraits{margin-top:28px}
  #details #band{font-size:10px;letter-spacing:.1em}
- #invite{padding-inline:7%}
- #details #respond.coming{display:block;margin:6px auto}
 }
 @media(max-width:340px){
  #sections .portraits{grid-template-columns:1fr!important}

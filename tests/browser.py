@@ -162,7 +162,22 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
     page.click("#day")
     assert page.locator("#tabs button[aria-current]").inner_text()=="Event"
     check(page, root)
-    assert page.locator("#respond").inner_text()=="RSVP link coming soon"
+    assert page.locator("#respond").inner_text()=="RSVP"
+    assert page.locator("#rsvpStatus").inner_text()=="RSVP link coming soon"
+    for width in (375,390):
+        page.set_viewport_size({"width":width,"height":812})
+        page.evaluate("document.fonts.ready")
+        page.evaluate("document.querySelector('#invite').scrollIntoView({behavior:'instant'})")
+        card=page.locator("#invite").bounding_box()
+        assert card["y"]>=page.locator("header").bounding_box()["height"]
+        assert card["y"]+card["height"]<=812
+        assert abs(card["height"]-width*1.4)<4
+        assert page.locator("#day").bounding_box()["y"]==page.locator("#respond").bounding_box()["y"]
+        assert page.evaluate("""[...document.querySelector('#weddingNames').childNodes]
+          .filter(node=>node.nodeType===3).every(node=>{
+            const range=document.createRange();range.selectNodeContents(node);
+            return range.getClientRects().length===1;
+          })""")
     page.evaluate("go(3)")
     assert page.get_by_text("Ordering link coming soon",exact=True).count()==2
     page.goto(root + "music-test.html?edit=photos")

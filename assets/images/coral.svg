@@ -2,28 +2,28 @@
 <radialGradient id="coral" cx=".31" cy=".25" r=".8"><stop stop-color="#ffdb8b"/><stop offset=".22" stop-color="#ff8228"/><stop offset=".6" stop-color="#e45314"/><stop offset="1" stop-color="#972709"/></radialGradient>
 <path id="cloth" d="M0 0C39 15 33 81 99 135Q168 197 314 220L320 268H0Z"/></defs>
 <use xlink:href="#cloth" fill="url(#weave)"/><use xlink:href="#cloth" fill="url(#fold)" opacity=".76"/>
-<path d="M0 8C40 30 22 87 91 142Q164 201 315 229M0 16C40 42 16 94 86 150Q164 210 319 238" fill="none" stroke="#d7b052" stroke-width="4"/><ellipse cx="1.0" cy="44.0" rx="6" ry="10" transform="rotate(65.0 1.0 44.0)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="12.0" cy="61.5" rx="6" ry="10" transform="rotate(59.8 12.0 61.5)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="23.0" cy="78.9" rx="6" ry="10" transform="rotate(54.5 23.0 78.9)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="34.0" cy="95.7" rx="6" ry="10" transform="rotate(49.3 34.0 95.7)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="45.0" cy="112.0" rx="6" ry="10" transform="rotate(44.0 45.0 112.0)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="56.0" cy="127.4" rx="6" ry="10" transform="rotate(38.8 56.0 127.4)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="67.0" cy="141.8" rx="6" ry="10" transform="rotate(33.6 67.0 141.8)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="78.0" cy="155.1" rx="6" ry="10" transform="rotate(28.3 78.0 155.1)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="89.0" cy="167.1" rx="6" ry="10" transform="rotate(23.1 89.0 167.1)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="100.0" cy="177.7" rx="6" ry="10" transform="rotate(17.9 100.0 177.7)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="111.0" cy="186.8" rx="6" ry="10" transform="rotate(12.6 111.0 186.8)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="122.0" cy="194.4" rx="6" ry="10" transform="rotate(7.4 122.0 194.4)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="133.0" cy="200.5" rx="6" ry="10" transform="rotate(2.1 133.0 200.5)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="144.0" cy="205.1" rx="6" ry="10" transform="rotate(-3.1 144.0 205.1)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="155.0" cy="208.2" rx="6" ry="10" transform="rotate(-8.3 155.0 208.2)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="166.0" cy="209.9" rx="6" ry="10" transform="rotate(-13.6 166.0 209.9)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="177.0" cy="210.4" rx="6" ry="10" transform="rotate(-18.8 177.0 210.4)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="188.0" cy="209.6" rx="6" ry="10" transform="rotate(-24.0 188.0 209.6)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="199.0" cy="207.9" rx="6" ry="10" transform="rotate(-29.3 199.0 207.9)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="210.0" cy="205.4" rx="6" ry="10" transform="rotate(-34.5 210.0 205.4)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="221.0" cy="202.2" rx="6" ry="10" transform="rotate(-39.8 221.0 202.2)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
-<ellipse cx="232.0" cy="198.6" rx="6" ry="10" transform="rotate(-45.0 232.0 198.6)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<path d="M0 8C40 30 22 87 91 142Q164 201 315 229M0 16C40 42 16 94 86 150Q164 210 319 238" fill="none" stroke="#d7b052" stroke-width="4"/><rect x="-6.0" y="35.0" width="14" height="18" rx="4" transform="rotate(65.0 1.0 44.0)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="5.0" y="52.5" width="14" height="18" rx="4" transform="rotate(59.8 12.0 61.5)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="16.0" y="69.9" width="14" height="18" rx="4" transform="rotate(54.5 23.0 78.9)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="27.0" y="86.7" width="14" height="18" rx="4" transform="rotate(49.3 34.0 95.7)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="38.0" y="103.0" width="14" height="18" rx="4" transform="rotate(44.0 45.0 112.0)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="49.0" y="118.4" width="14" height="18" rx="4" transform="rotate(38.8 56.0 127.4)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="60.0" y="132.8" width="14" height="18" rx="4" transform="rotate(33.6 67.0 141.8)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="71.0" y="146.1" width="14" height="18" rx="4" transform="rotate(28.3 78.0 155.1)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="82.0" y="158.1" width="14" height="18" rx="4" transform="rotate(23.1 89.0 167.1)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="93.0" y="168.7" width="14" height="18" rx="4" transform="rotate(17.9 100.0 177.7)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="104.0" y="177.8" width="14" height="18" rx="4" transform="rotate(12.6 111.0 186.8)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="115.0" y="185.4" width="14" height="18" rx="4" transform="rotate(7.4 122.0 194.4)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="126.0" y="191.5" width="14" height="18" rx="4" transform="rotate(2.1 133.0 200.5)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="137.0" y="196.1" width="14" height="18" rx="4" transform="rotate(-3.1 144.0 205.1)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="148.0" y="199.2" width="14" height="18" rx="4" transform="rotate(-8.3 155.0 208.2)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="159.0" y="200.9" width="14" height="18" rx="4" transform="rotate(-13.6 166.0 209.9)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="170.0" y="201.4" width="14" height="18" rx="4" transform="rotate(-18.8 177.0 210.4)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="181.0" y="200.6" width="14" height="18" rx="4" transform="rotate(-24.0 188.0 209.6)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="192.0" y="198.9" width="14" height="18" rx="4" transform="rotate(-29.3 199.0 207.9)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="203.0" y="196.4" width="14" height="18" rx="4" transform="rotate(-34.5 210.0 205.4)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="214.0" y="193.2" width="14" height="18" rx="4" transform="rotate(-39.8 221.0 202.2)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
+<rect x="225.0" y="189.6" width="14" height="18" rx="4" transform="rotate(-45.0 232.0 198.6)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
 <ellipse cx="1.0" cy="66.0" rx="6.7" ry="10" transform="rotate(65.0 1.0 66.0)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
 <ellipse cx="13.2" cy="83.5" rx="6.7" ry="10" transform="rotate(59.8 13.2 83.5)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>
 <ellipse cx="25.4" cy="100.9" rx="6.7" ry="10" transform="rotate(54.5 25.4 100.9)" fill="url(#coral)" stroke="#af3709" stroke-width=".8"/>

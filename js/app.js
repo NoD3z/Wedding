@@ -15,6 +15,7 @@ const stationeryFiles = [
     "baskervville-latin-400-normal",
     "baskervville-latin-400-italic",
     "pinyon-script-latin-400-normal",
+    "cormorant-garamond-latin-600-italic",
   ].map((name) => "assets/fonts/" + name + ".woff2"),
 ];
 const $ = (id) => document.getElementById(id),
@@ -331,8 +332,7 @@ function render() {
   includeTailorPicks();
   paintReel();
   for (let k of ["names", "date", "venue"]) $(k).textContent = data[k];
-  $("respond").textContent = data.rsvp ? "RSVP" : "RSVP link coming soon";
-  $("respond").classList.toggle("coming", !data.rsvp);
+  $("rsvpStatus").textContent = data.rsvp ? "" : "RSVP link coming soon";
   const word = (k) => data[k] ?? homeText[k][1];
   for (const key of Object.keys(homeText))
     if ($(key)) $(key).textContent = word(key);
