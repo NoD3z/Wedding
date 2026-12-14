@@ -86,11 +86,19 @@ test("draft, publish, guest access, stale edits and history through both functio
     (await call(guest, { code: password })).json();
   const initial = await (await edit("load")).json();
   const content = { ...initial.content, travel: "Draft transport" };
+  const fabricPath = "party/portraits/12345678-1234-1234-1234-123456789012.jpg";
+  content.fabrics.female.photos.push({ path: fabricPath, caption: "Lace" });
+  content.fabrics.female.url = "https://ankoo.example/female";
+  content.fabrics.male.url = "https://ankoo.example/male";
+  content.rsvp = "https://www.zola.com/wedding/test/rsvp";
   assert.equal((await edit("draft", 0, { content })).status, 200);
   assert.notEqual((await open(code)).content.travel, content.travel);
   assert.equal((await edit("publish", 0, { content })).status, 409);
   assert.equal((await edit("publish", 1, { content })).status, 200);
   const publicData = await open(code);
+  assert.deepEqual(publicData.content.fabrics, content.fabrics);
+  assert.equal(publicData.content.rsvp, content.rsvp);
+  assert.ok(publicData.urls[fabricPath].includes("?token=test"));
   assert.equal(publicData.content.travel, content.travel);
   assert.deepEqual(Object.keys(publicData).sort(), ["content", "urls"]);
   const password = "a-new-test-passphrase";
@@ -111,4 +119,18 @@ test("draft, publish, guest access, stale edits and history through both functio
   );
   assert.equal((await open(password)).content.travel, content.travel);
   assert.deepEqual(unknown, []);
+});
+
+test("legacy order link carries into both sections without resetting later edits", () => {
+  const old = defaults.initialContent([]);
+  delete old.fabrics;
+  old.anko = "https://ankoo.example/shared";
+  const updated = validateContent(old);
+  for (const group of Object.values(updated.fabrics))
+    assert.equal(group.url, old.anko);
+  updated.ceremony = "Edited invitation";
+  updated.fabrics.male.url = "";
+  assert.deepEqual(validateContent(updated), updated);
+  updated.fabrics.female.url = "javascript:alert(1)";
+  assert.throws(() => validateContent(updated));
 });

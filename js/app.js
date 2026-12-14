@@ -1,3 +1,22 @@
+const stationeryFiles = [
+  ...[
+    "frame",
+    "grain",
+    "bloom",
+    "sprig",
+    "fold",
+    "coral",
+    "village",
+    "knot",
+    "calendar",
+    "pin",
+  ].map((name) => "assets/images/" + name + ".svg"),
+  ...[
+    "baskervville-latin-400-normal",
+    "baskervville-latin-400-italic",
+    "pinyon-script-latin-400-normal",
+  ].map((name) => "assets/fonts/" + name + ".woff2"),
+];
 const $ = (id) => document.getElementById(id),
   original = document.documentElement.cloneNode(true);
 const privateMedia = document.documentElement.hasAttribute("data-private");
@@ -105,7 +124,7 @@ function paintReel() {
   };
 }
 document.addEventListener("visibilitychange", () => updateReel?.());
-const bridalPhotos = ["", "", "", "", ""];
+const bridalPhotos = ["Doris", "Chidinma", "Sopuluchi", "Ornella", ""];
 function includeBridesmaids() {
   if (!data.sopoluchiUpdated) {
     const people = data.maids || [];
@@ -131,7 +150,7 @@ function includeBridesmaids() {
     }
     Object.assign(slot, {
       name,
-      role: "",
+      role: ["Maid of Honour", "Sister of the Bride"][i] || "",
       src: privateMedia ? placeholder : src,
       framing: i + 1,
     });
@@ -312,6 +331,8 @@ function render() {
   includeTailorPicks();
   paintReel();
   for (let k of ["names", "date", "venue"]) $(k).textContent = data[k];
+  $("respond").textContent = data.rsvp ? "RSVP" : "RSVP link coming soon";
+  $("respond").classList.toggle("coming", !data.rsvp);
   const word = (k) => data[k] ?? homeText[k][1];
   for (const key of Object.keys(homeText))
     if ($(key)) $(key).textContent = word(key);
@@ -469,13 +490,16 @@ render();
 addEventListener("scroll", draw, { passive: true });
 addEventListener("resize", draw);
 const music = document.querySelector("audio");
-const sound = $("sound");
-sound.onclick = () =>
-  music.paused
-    ? music.play().catch(() => (sound.textContent = "Retry music"))
-    : music.pause();
-music.onplay = () => (sound.textContent = "Pause music");
-music.onpause = () => (sound.textContent = "Play music");
+function startMusic() {
+  const retry = () => {
+    if (music.paused) music.play().catch(() => {});
+  };
+  music
+    .play()
+    .catch(() =>
+      document.addEventListener("click", retry, { once: true, capture: true }),
+    );
+}
 const gate = document.querySelector("dialog");
 const code = document.querySelector("#code");
 gate.oncancel = (event) => event.preventDefault();
@@ -509,6 +533,8 @@ function applyContent({ content, urls }) {
     ...next.items,
     ...next.reel,
     ...next.inspiration,
+    ...next.fabrics.female.photos,
+    ...next.fabrics.male.photos,
     ...next.partyRows,
   ]) {
     row.src = urls[row.path] || "";
@@ -548,18 +574,24 @@ if (privateMedia && window.parent !== window && pageOptions.has("preview")) {
     if (section === "Homepage") $("details").scrollIntoView();
   };
 }
+let pending, timer;
 async function unlock() {
+  clearTimeout(timer);
+  if (!code.value || pending?.value === code.value) return;
   if (gate.classList.contains("opening")) return;
   if (code.readOnly) return;
   if (privateMedia) {
-    code.readOnly = true;
-    message.textContent = "Opening…";
+    const attempt = { value: code.value, controller: new AbortController() };
+    pending = attempt;
+    message.textContent = "Checking…";
     try {
       const response = await fetch("/.netlify/functions/invitation", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: code.value }),
+        body: JSON.stringify({ code: attempt.value }),
+        signal: attempt.controller.signal,
       });
+      if (pending !== attempt) return;
       if (!response.ok) {
         message.textContent =
           response.status === 401
@@ -567,16 +599,18 @@ async function unlock() {
             : response.status === 429
               ? "Please wait one minute before trying again."
               : "Invitation unavailable. Please try later.";
-        code.select();
         return;
       }
-      applyContent(await response.json());
+      const doc = await response.json();
+      if (pending !== attempt) return;
+      applyContent(doc);
       message.textContent = "";
     } catch {
+      if (pending !== attempt) return;
       message.textContent = "Unable to connect. Please try again.";
       return;
     } finally {
-      code.readOnly = false;
+      if (pending === attempt) pending = null;
     }
   } else if (code.value !== "2018") {
     message.textContent = "Incorrect password. Please try again.";
@@ -585,7 +619,7 @@ async function unlock() {
   }
   loadStory();
   render();
-  if (data.autoplay !== false) music.play().catch(() => {});
+  startMusic();
   code.blur();
   code.readOnly = true;
   gate.classList.add("opening");
@@ -602,9 +636,17 @@ async function unlock() {
   };
   setTimeout(finish, reduced ? 450 : 7400);
 }
-code.oninput = () => {
+code.oninput = (event) => {
+  clearTimeout(timer);
+  pending?.controller.abort();
+  pending = null;
   message.textContent = "";
+  if (event.isComposing) return;
   if (!privateMedia && code.value.length === 4) unlock();
+  if (privateMedia) {
+    if (event.inputType === "insertFromPaste") unlock();
+    else if (code.value.length >= 10) timer = setTimeout(unlock, 400);
+  }
 };
 document.querySelector("form").onsubmit = (event) => {
   event.preventDefault();
@@ -855,6 +897,7 @@ $("export").onclick = async () => {
     for (let im of doc.querySelectorAll(".lettering"))
       im.src = await inline(im.getAttribute("src"));
     for (let path of [
+      ...stationeryFiles,
       "assets/images/imprint-gold.svg",
       "assets/images/envelope.webp",
       "assets/images/art08.png",
@@ -940,6 +983,7 @@ $("publishZip").onclick = async () => {
       files.set(name, new Uint8Array(await res.arrayBuffer()));
     }
     for (let name of [
+      ...stationeryFiles,
       "assets/images/imprint-gold.svg",
       "assets/images/envelope.webp",
       "assets/images/art01.png",
@@ -1452,6 +1496,14 @@ function showFlightRoutes(box) {
     }
   }
 }
+function navigateGuest(i) {
+  if (i === 1 && valid("rsvp")) {
+    expand(false);
+    window.open(value("rsvp"), "_blank", "noopener,noreferrer");
+    return;
+  }
+  go(i);
+}
 function go(i) {
   active = i;
   expand(false);
@@ -1470,7 +1522,7 @@ function go(i) {
   }
   const j = (i + 1) % labels.length;
   $("nextPage").textContent = labels[j] + " →";
-  $("nextPage").onclick = () => go(j);
+  $("nextPage").onclick = () => navigateGuest(j);
   let box = inside;
   if (i !== 2 && i !== 4 && i !== 6 && i !== 7 && i !== 8) {
     let pair = el("div");
@@ -1489,6 +1541,7 @@ function go(i) {
   }
   el("div", data.names, box).className = "eyebrow";
   el("h2", labels[i], box).className = "pageheading";
+  el("div", "", box).className = "knot";
   const p = (t) => el("p", t, box),
     heading = (t) => el("h3", t, box);
   function link(k, label) {
@@ -1554,9 +1607,7 @@ function go(i) {
       venue: data.venue,
       accommodation: value("accommodation"),
       faq: value("faq"),
-      rsvp: valid("rsvp")
-        ? "Use the RSVP tab to send your reply."
-        : "We’ll open RSVPs closer to the wedding.",
+      rsvp: valid("rsvp") ? value("reply") : "RSVP link coming soon",
     };
     for (const { question: q, answer } of data.faqs ??
       initialContent([]).faqs) {
@@ -1567,6 +1618,13 @@ function go(i) {
       let d = el("details");
       el("summary", q, d);
       el("p", a, d);
+      if (answer.includes("{rsvp}") && valid("rsvp")) {
+        Object.assign(el("a", "RSVP", d), {
+          href: value("rsvp"),
+          target: "_blank",
+          rel: "noopener noreferrer",
+        });
+      }
       if (answer.includes("{accommodation}")) {
         const b = el("button", "View accommodation →", d);
         b.className = "stayLink";
@@ -1574,12 +1632,7 @@ function go(i) {
       }
       if (answer.includes("{dress}")) {
         d.open = true;
-        if (valid("anko")) {
-          let order = el("a", "Order Ákwà Òtù ↗", d);
-          order.href = value("anko");
-          order.target = "_blank";
-          order.rel = "noopener";
-        }
+        el("button", "View Ákwà Òtù", d).onclick = () => go(3);
         if (data.colors || !data.dress || data.dress === extra.dress[1])
           swatches(d);
       }
@@ -1602,25 +1655,51 @@ function go(i) {
       image.style.maxWidth = "100%";
       el("figcaption", item.caption, figure);
     }
-    if (!valid("anko") || value("fabric") !== extra.fabric[1])
-      p(value("fabric"));
-    link("anko", "View fabrics & order ↗");
+    if (value("fabric")) p(value("fabric"));
+    for (const [key, title] of [
+      ["female", "Female Guests"],
+      ["male", "Male Guests"],
+    ]) {
+      const fabric = data.fabrics?.[key] || { photos: [], url: value("anko") };
+      const section = el("section", "", box);
+      section.className = "fabric";
+      el("h3", title, section);
+      const photos = el("div", "", section);
+      for (const item of fabric.photos) {
+        const figure = el("figure", "", photos);
+        Object.assign(el("img", "", figure), {
+          src: item.src,
+          alt: item.caption || fabric.name || title,
+          loading: "lazy",
+        });
+        if (item.caption) el("figcaption", item.caption, figure);
+      }
+      if (fabric.name) el("h4", fabric.name, section);
+      if (fabric.description) el("p", fabric.description, section);
+      if (/^https:\/\//i.test(fabric.url))
+        Object.assign(el("a", "Order on Ankoo", section), {
+          href: fabric.url,
+          target: "_blank",
+          rel: "noopener noreferrer",
+        });
+      else el("p", "Ordering link coming soon", section);
+    }
   }
   if (i === 1) {
     p(value("reply"));
     if (data.deadline) p(data.deadline);
     heading(data.date);
     if (valid("rsvp")) link("rsvp", "Send your RSVP ↗");
-    else p("RSVPs will open closer to the wedding.");
+    else p("RSVP link coming soon");
   }
 }
 labels.forEach((l, i) => {
   let b = document.createElement("button");
   b.textContent = l;
-  b.onclick = () => go(i);
+  b.onclick = () => navigateGuest(i);
   tabs.insertBefore(b, $("editLink"));
 });
 $("brand").onclick = () => go(0);
 $("day").onclick = () => go(5);
-$("respond").onclick = () => go(1);
+$("respond").onclick = () => navigateGuest(1);
 go(0);

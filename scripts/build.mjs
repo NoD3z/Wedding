@@ -46,17 +46,20 @@ if (production) {
 }
 await rm("dist", { recursive: true, force: true });
 await mkdir("dist");
-for (const file of ["admin", "css", "js", "music-test.html", "assets/images"])
+for (const file of [
+  "admin",
+  "css",
+  "js",
+  "music-test.html",
+  "assets/images",
+  "assets/fonts",
+])
   await cp(file, "dist/" + file, { recursive: true });
 let page = await readFile("index.html", "utf8");
 {
   page = page
     .replace('<html lang="en-GB">', '<html lang="en-GB" data-private>')
     .replace('inputmode="numeric" maxlength="4"', 'maxlength="128"')
-    .replace(
-      '<div id="message"',
-      '<button type="submit">Open invitation</button><div id="message"',
-    )
     .replace(' src="assets/audio/golibe-live.mp3"', "");
 }
 await writeFile("dist/index.html", page);

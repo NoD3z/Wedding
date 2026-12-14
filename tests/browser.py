@@ -79,11 +79,26 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
     assert state["content"]["items"][0]["year"]=="2020"
     assert state["content"]["travel"]=="Coach leaves at seven"
     page.set_viewport_size({"width":375,"height":812})
-    for name in ("Homepage","Gallery","Wedding details","Accommodation","Dress & fabric","Recommendations","RSVP","FAQs","Music","Settings","Version history"):
+    for name in ("Homepage","Gallery","Wedding details","Accommodation","Ákwà Òtù","Recommendations","RSVP","FAQs","Music","Settings","Version history"):
         section(name)
         assert page.locator("#heading").inner_text()==name
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
     page.set_viewport_size({"width":1280,"height":800})
+    section("Ákwà Òtù")
+    for i in range(2):
+        page.get_by_label("Ankoo order URL").nth(i).fill(f"https://ankoo.example/{i}")
+        page.get_by_text("Add fabric photo",exact=True).nth(i).click()
+        photo=page.locator("#fields input[type=file]").nth(i)
+        photo.set_input_files("assets/party/bridesmaid-1.jpg")
+        preview=page.locator("#fields img").nth(i)
+        preview.wait_for()
+        old=preview.get_attribute("src")
+        photo.set_input_files("assets/party/bridesmaid-2.jpg")
+        page.wait_for_function("([i,old])=>document.querySelectorAll('#fields img')[i].src!==old",arg=[i,old])
+    page.once("dialog",lambda d:d.accept())
+    page.get_by_text("Remove",exact=True).nth(1).click()
+    section("RSVP")
+    page.get_by_label("Zola RSVP URL").fill("https://www.zola.com/wedding/test/rsvp")
     page.click("#publish")
     page.get_by_text("Published.",exact=False).wait_for()
     saved=state["content"]["partyRows"]
@@ -93,12 +108,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
     assert not page.locator("#editor").is_visible()
     page.route("**/.netlify/functions/invitation", lambda route: route.fulfill(status=401,json={}))
     page.fill("#code", "wrong")
-    page.click("#entry button")
+    page.press("#code","Enter")
     page.get_by_text("Incorrect password.", exact=False).wait_for()
     urls = dict(content=state["content"],urls=urls)
     page.route("**/.netlify/functions/invitation", lambda route: route.fulfill(json=urls))
-    page.fill("#code", "example-only-test")
-    page.click("#entry button")
+    page.locator("#code").press_sequentially("example-only-test", delay=35)
+    page.wait_for_selector("#gate.opening",state="attached")
     page.wait_for_selector("#gate", state="hidden")
     page.wait_for_function("document.querySelector('#first').naturalWidth > 1")
     assert page.evaluate("document.querySelector('audio').src").endswith("golibe-live.mp3")
@@ -110,7 +125,46 @@ with ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler) as server, 
     page.evaluate("go(7)")
     page.get_by_text("Example A", exact=True).wait_for()
     page.get_by_text("Example B", exact=True).wait_for()
+    page.wait_for_function("music.loop && !music.paused && music.currentTime>0")
+    start=page.evaluate("music.currentTime")
+    page.set_viewport_size({"width":375,"height":812})
+    page.click("#menu")
+    page.locator("#tabs button").nth(3).click()
+    assert page.locator(".fabric img").count()==1
+    for i in range(2):
+        assert page.locator(".fabric a").nth(i).get_attribute("href")==f"https://ankoo.example/{i}"
+    assert page.evaluate("!music.paused && music.currentTime")>=start
+    page.evaluate("go(0); window.open=url=>window.destination=url")
+    for selector in ("#respond","#tabs button:nth-child(2)"):
+        if "tabs" in selector: page.click("#menu")
+        page.click(selector)
+        assert page.evaluate("window.destination") == state["content"]["rsvp"]
+        page.evaluate("window.destination=null")
+    page.context.grant_permissions(["clipboard-write","clipboard-read"])
+    page.emulate_media(reduced_motion="no-preference")
+    page.goto(root+"dist/")
+    page.evaluate("""() => {
+        const audio=document.querySelector('audio');
+        audio.play=()=>{delete audio.play; return Promise.reject(new Error('blocked'))}
+        return navigator.clipboard.writeText('example-only-test')
+    }""")
+    page.press("#code","Control+v")
+    page.wait_for_selector("#gate.opening",state="attached")
+    page.wait_for_selector("#gate",state="hidden")
+    assert page.evaluate("music.paused")
+    page.click("#menu")
+    page.wait_for_function("!music.paused && music.currentTime>0")
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(root+"dist/")
+    page.fill("#code", "example-only-test")
+    page.press("#code","Enter")
+    page.wait_for_selector("#gate",state="hidden")
+    page.click("#day")
+    assert page.locator("#tabs button[aria-current]").inner_text()=="Event"
     check(page, root)
+    assert page.locator("#respond").inner_text()=="RSVP link coming soon"
+    page.evaluate("go(3)")
+    assert page.get_by_text("Ordering link coming soon",exact=True).count()==2
     page.goto(root + "music-test.html?edit=photos")
     page.wait_for_selector("#editor[open]")
     assert page.evaluate("""async () => {

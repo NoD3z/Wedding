@@ -27,11 +27,18 @@ const list = (schema) => z.array(schema).max(80);
 const strings = Object.entries(defaults.initialContent([]))
   .filter(([, v]) => typeof v === "string")
   .map(([k]) => [k, text]);
+const fabric = z.object({
+  name: short,
+  description: text,
+  url: link,
+  photos: list(picture),
+});
 const schema = z.object({
   ...Object.fromEntries(strings),
   mapPin: link,
   rsvp: link,
   anko: link,
+  fabrics: z.object({ female: fabric, male: fabric }),
   enuguLink: link,
   peaceLink: link,
   items: list(picture.extend({ year: short })).min(2),
@@ -73,7 +80,7 @@ const schema = z.object({
 });
 
 export function validateContent(input) {
-  const clean = schema.parse(input);
+  const clean = schema.parse(defaults.invitationUpdate(structuredClone(input)));
   clean.partyRows = validateParty(clean.partyRows);
   if (JSON.stringify(clean).length > 150000) throw Error("Content too large");
   return clean;
@@ -139,6 +146,8 @@ export async function signedContent(client, input) {
     ...content.items,
     ...content.reel,
     ...content.inspiration,
+    ...content.fabrics.female.photos,
+    ...content.fabrics.male.photos,
     ...content.partyRows,
   ];
   const urls = {};

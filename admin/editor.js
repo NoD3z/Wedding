@@ -17,7 +17,7 @@ const sections = {
   "Wedding details": 5,
   Travel: 2,
   Accommodation: 4,
-  "Dress & fabric": 3,
+  "Ákwà Òtù": 3,
   Recommendations: 6,
   RSVP: 1,
   FAQs: 8,
@@ -210,7 +210,7 @@ function render() {
     case "Homepage":
       edit({ names: "Website title", welcome: ["Welcome message", "long"] });
       for (const [key, [title]] of Object.entries(homeText))
-        field(fields, c, key, title);
+        field(fields, c, key, title, key === "invitation" ? "long" : "text");
       break;
     case "Our story":
       hint(
@@ -307,12 +307,29 @@ function render() {
         instagram: "Instagram handle",
       });
       break;
-    case "Dress & fabric":
+    case "Ákwà Òtù":
       edit({
         dress: ["Dress code", "long"],
         fabric: ["Fabric details", "long"],
-        anko: "Order URL",
       });
+      for (const [key, label] of [
+        ["female", "Female Guests"],
+        ["male", "Male Guests"],
+      ]) {
+        group(label);
+        const fabric = c.fabrics[key];
+        textFields(fields, fabric, {
+          name: "Fabric name",
+          description: ["Short description", "long"],
+          url: "Ankoo order URL",
+        });
+        list(
+          fabric.photos,
+          "Fabric photo",
+          { caption: "Caption" },
+          { size: 1400 },
+        );
+      }
       group("Palette");
       list(
         c.colors,
@@ -341,7 +358,7 @@ function render() {
       edit({
         reply: ["Message", "long"],
         deadline: "Reply deadline",
-        rsvp: "RSVP URL",
+        rsvp: "Zola RSVP URL",
       });
       break;
     case "FAQs":
@@ -402,16 +419,6 @@ function navigate(title) {
   scrollTo(0, 0);
 }
 function musicPanel() {
-  field(
-    fields,
-    content,
-    "autoplay",
-    "Play when the invitation opens",
-    "checkbox",
-  );
-  const audio = el(fields, "audio");
-  audio.controls = true;
-  audio.src = urls[content.music];
   hint(
     "Choose an MP3 up to 50 MB. Playback also depends on each guest’s browser settings.",
   );
@@ -439,18 +446,10 @@ function musicPanel() {
         throw Error("Upload failed. Check audio bucket limits.");
       content.music = path;
       urls[path] = URL.createObjectURL(track);
-      audio.src = urls[path];
       changed();
     });
 }
 function settings() {
-  field(
-    fields,
-    content,
-    "typeface",
-    "Display typeface",
-    ["Romance", "Bodoni", "Garamond"].map((v) => [v, v]),
-  );
   group("Guest access");
   hint(
     "Password changes take effect immediately, separately from publishing. Existing signed media links remain valid until they expire.",
@@ -525,6 +524,14 @@ for (const action of ["draft", "publish"])
       );
     });
 function ready() {
+  if (
+    Object.values(content.fabrics).some((f) =>
+      f.photos.some((row) => !row.path),
+    )
+  ) {
+    report("Choose or remove the empty fabric photo in Ákwà Òtù.");
+    return false;
+  }
   for (const key of ["items", "reel", "inspiration"]) {
     if (content[key].some((row) => !row.path)) {
       report(
@@ -532,7 +539,7 @@ function ready() {
           {
             items: "Our story",
             reel: "Gallery",
-            inspiration: "Dress & fabric",
+            inspiration: "Ákwà Òtù",
           }[key] +
           ".",
       );

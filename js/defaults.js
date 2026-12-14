@@ -16,21 +16,21 @@ const base = {
   })),
 };
 const homeText = {
-  special: ["Invitation · heading", "Special Invitation"],
-  ceremony: ["Invitation · ceremony", "Ịgba Nkwụ Nwanyị"],
+  special: ["Invitation · heading", ""],
+  ceremony: ["Invitation · ceremony", "Igba Nkwu Nwanyi"],
   originA: ["First family · hometown (optional)", ""],
   originB: ["Second family · hometown (optional)", ""],
-  children: ["Invitation · children", "Their children"],
+  children: ["Invitation · children", "THEIR CHILDREN"],
   groomShort: ["Carousel · first name", "Dennis"],
   brideShort: ["Carousel · second name", "Chidera"],
   motto: ["Carousel · message", "Two families, One Celebration, One Forever."],
   stampDate: ["Carousel · date", "02.01.28"],
   hashtag: ["Carousel · hashtag", "#LoveIsIsi2028"],
-  familyLead: ["Invitation · opening", "The families of"],
+  familyLead: ["Invitation · opening", "THE FAMILIES OF"],
   parents: ["Invitation · parents", "Mr Charles Udeani & Mr Fredy Isibor"],
   invitation: [
     "Invitation · message",
-    "cordially invite you to the traditional marriage ceremony of",
+    "cordially invite you to the\ntraditional marriage ceremony of",
   ],
   weddingNames: ["Invitation · couple", "Chidera Udeani & Dennis Isibor"],
 };
@@ -77,8 +77,8 @@ const extra = {
     "Ákwà Òtù message",
     "We’ll share fabric choices, prices and collection details here.",
   ],
-  anko: ["Anko · fabric order link", ""],
-  rsvp: ["RSVP · Joy or Zola guest link", ""],
+  anko: ["Ankoo · fabric order link", ""],
+  rsvp: ["Zola RSVP URL", ""],
 };
 const hotelDefaults = [
   [
@@ -270,43 +270,78 @@ const flightText = {
   enuguLink: "https://www.enuguairlines.ng/",
   peaceLink: "https://flyairpeace.com/",
 };
-function initialContent(party) {
-  return structuredClone({
-    ...base,
-    ...Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, v[1]])),
-    ...flightText,
-    airMessage: airDefault,
-    airContact,
-    hotels: hotelDefaults,
-    picks: { food: [], fun: [], ...artists, tailors: tailorsDefault },
-    routes: defaultRoutes.map(([departure, route, codes]) => ({
-      departure,
-      route,
-      via: codes.join(","),
-    })),
-    partyRows: party,
-    reel: [],
-    inspiration: [],
-    schedule: [],
-    deadline: "",
-    welcome: "",
-    typeface: "Romance",
-    music: "audio/golibe-live.mp3",
-    autoplay: true,
-    showMap: true,
-    colors: [
-      { name: "Mint", tone: "#b6dfca" },
-      { name: "Olive", tone: "#7d8442" },
-      { name: "Sage", tone: "#a1b49a" },
-    ],
-    faqs: [
-      { question: "What should I wear?", answer: "{dress}" },
-      { question: "When and where is the wedding?", answer: "{date}\n{venue}" },
-      { question: "Where can I stay?", answer: "{accommodation}" },
-      { question: "How do I RSVP?", answer: "{rsvp}" },
-      { question: "Anything else to know?", answer: "{faq}" },
-    ],
+function invitationUpdate(content) {
+  if (content.fabrics) return content;
+  const fabric = () => ({
+    name: "",
+    description: "",
+    url: content.anko || "",
+    photos: [],
   });
+  content.fabrics = { female: fabric(), male: fabric() };
+  for (const key of [
+    "ceremony",
+    "parents",
+    "invitation",
+    "weddingNames",
+    "children",
+    "familyLead",
+  ])
+    content[key] = homeText[key][1];
+  if (content.special === "Special Invitation") content.special = "";
+  content.date = base.date;
+  content.venue = base.venue;
+  content.partyRows
+    .filter((row) => row.group === "maids" && row.path)
+    .slice(0, 4)
+    .forEach((row, i) => {
+      row.name = ["Doris", "Chidinma", "Sopuluchi", "Ornella"][i];
+      if (i < 2) row.role = ["Maid of Honour", "Sister of the Bride"][i];
+    });
+  return content;
+}
+function initialContent(party) {
+  return invitationUpdate(
+    structuredClone({
+      ...base,
+      ...Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, v[1]])),
+      ...flightText,
+      airMessage: airDefault,
+      airContact,
+      hotels: hotelDefaults,
+      picks: { food: [], fun: [], ...artists, tailors: tailorsDefault },
+      routes: defaultRoutes.map(([departure, route, codes]) => ({
+        departure,
+        route,
+        via: codes.join(","),
+      })),
+      partyRows: party,
+      reel: [],
+      inspiration: [],
+      schedule: [],
+      deadline: "",
+      welcome: "",
+      typeface: "Romance",
+      music: "audio/golibe-live.mp3",
+      autoplay: true,
+      showMap: true,
+      colors: [
+        { name: "Mint", tone: "#b6dfca" },
+        { name: "Olive", tone: "#7d8442" },
+        { name: "Sage", tone: "#a1b49a" },
+      ],
+      faqs: [
+        { question: "What should I wear?", answer: "{dress}" },
+        {
+          question: "When and where is the wedding?",
+          answer: "{date}\n{venue}",
+        },
+        { question: "Where can I stay?", answer: "{accommodation}" },
+        { question: "How do I RSVP?", answer: "{rsvp}" },
+        { question: "Anything else to know?", answer: "{faq}" },
+      ],
+    }),
+  );
 }
 if (typeof module !== "undefined")
-  module.exports = { initialContent, pickTypes };
+  module.exports = { initialContent, pickTypes, invitationUpdate };

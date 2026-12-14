@@ -109,3 +109,17 @@ The same editor manages all invitation tabs. The local editor at
 - Keep the cms/ directory private and reserved for the editor. All saved
   revisions remain in storage, including drafts and previous password hashes.
   Existing guest sessions and signed links are not revoked by password changes.
+
+### Publishing invitation and fabric changes
+
+Sign in at `/admin/` with the admin code. Use **Homepage** for the invitation wording
+and **Wedding details** for the date and venue.
+
+In **Ákwà Òtù**, use **Female Guests** and **Male Guests** to edit each fabric name,
+description and **Ankoo order URL**. Use **Add fabric photo** and choose a file.
+Choose a different file in the same row to replace it, or select **Remove** to
+take it off the page. Removing a row preserves the file for version history.
+
+Use **RSVP → Zola RSVP URL** for all guest RSVP links. Paste full HTTPS links.
+Empty fields display a coming-soon message. Check the preview and select
+**Publish changes**. Guests can reload and enter their password to see the update.
