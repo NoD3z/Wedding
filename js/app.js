@@ -1497,14 +1497,6 @@ function showFlightRoutes(box) {
     }
   }
 }
-function navigateGuest(i) {
-  if (i === 1 && valid("rsvp")) {
-    expand(false);
-    window.open(value("rsvp"), "_blank", "noopener,noreferrer");
-    return;
-  }
-  go(i);
-}
 function go(i) {
   active = i;
   expand(false);
@@ -1523,7 +1515,7 @@ function go(i) {
   }
   const j = (i + 1) % labels.length;
   $("nextPage").textContent = labels[j] + " →";
-  $("nextPage").onclick = () => navigateGuest(j);
+  $("nextPage").onclick = () => go(j);
   let box = inside;
   if (i !== 2 && i !== 4 && i !== 6 && i !== 7 && i !== 8) {
     let pair = el("div");
@@ -1697,10 +1689,10 @@ function go(i) {
 labels.forEach((l, i) => {
   let b = document.createElement("button");
   b.textContent = l;
-  b.onclick = () => navigateGuest(i);
+  b.onclick = () => go(i);
   tabs.insertBefore(b, $("editLink"));
 });
 $("brand").onclick = () => go(0);
 $("day").onclick = () => go(5);
-$("respond").onclick = () => navigateGuest(1);
+$("respond").onclick = () => go(1);
 go(0);
